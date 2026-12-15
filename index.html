@@ -43,7 +43,7 @@
     }
 
     /* =========================================================================
-       MINIMAL TOP-CORNER HUD
+       MINIMAL TOP HUD & BOTTOM SHELLS (COMPLETELY HIDDEN IN HARDCORE MODE)
        ========================================================================= */
     #hud {
       position: absolute;
@@ -57,7 +57,7 @@
       pointer-events: none;
       z-index: 10;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
 
     #hud.visible {
@@ -65,7 +65,7 @@
     }
 
     .hud-box {
-      background: rgba(4, 5, 8, 0.74);
+      background: rgba(4, 5, 8, 0.76);
       border: 1px solid rgba(185, 178, 165, 0.18);
       padding: 6px 10px;
       border-radius: 5px;
@@ -81,16 +81,29 @@
       font-weight: 700;
     }
 
+    .hud-box.act-badge {
+      color: #d8a96a;
+      border-color: rgba(216, 169, 106, 0.28);
+    }
+
+    .hud-box.act-badge.blackout {
+      color: #e05246;
+      border-color: rgba(224, 82, 70, 0.42);
+    }
+
     .hud-right {
       display: flex;
       align-items: center;
       gap: 8px;
-      pointer-events: auto;
     }
 
+    /* Mute button stays accessible in top-right even in Hardcore */
     #mute-btn {
-      background: rgba(4, 5, 8, 0.8);
-      border: 1px solid rgba(185, 178, 165, 0.24);
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      right: 14px;
+      background: rgba(4, 5, 8, 0.78);
+      border: 1px solid rgba(185, 178, 165, 0.22);
       color: #d6d2c8;
       width: 34px;
       height: 34px;
@@ -99,7 +112,15 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.08s ease, border-color 0.15s ease;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.08s ease;
+    }
+
+    #mute-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     #mute-btn:active {
@@ -112,87 +133,71 @@
       fill: currentColor;
     }
 
-    /* =========================================================================
-       ERGONOMIC BOTTOM TRIGGER BAR
-       ========================================================================= */
-    #trigger-container {
+    /* Shift Act badge left of mute button */
+    #hud-act {
+      margin-right: 42px;
+    }
+
+    /* Minimal Brass Shell Icons at bottom edge */
+    #shells-hud {
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 0;
-      padding: 8px 16px max(16px, env(safe-area-inset-bottom)) 16px;
+      bottom: max(18px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: 6px;
       pointer-events: none;
       z-index: 12;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
 
-    #trigger-container.visible {
+    #shells-hud.visible {
       opacity: 1;
     }
 
-    #shoot-btn {
-      pointer-events: auto;
-      position: relative;
-      width: min(88vw, 340px);
-      height: 58px;
-      background: linear-gradient(180deg, rgba(56, 12, 12, 0.8) 0%, rgba(22, 6, 6, 0.92) 100%);
-      border: 1px solid rgba(206, 58, 48, 0.5);
-      border-radius: 8px;
-      color: #ecd8d4;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.3em;
-      text-transform: uppercase;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 140, 120, 0.14);
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 0.05s ease, border-color 0.12s ease;
+    .shells-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 14px;
+      background: rgba(4, 5, 8, 0.74);
+      border: 1px solid rgba(185, 178, 165, 0.16);
+      border-radius: 999px;
     }
 
-    #shoot-btn:active:not(.reloading) {
-      transform: scale(0.97);
-      background: linear-gradient(180deg, rgba(94, 20, 18, 0.94) 0%, rgba(38, 9, 9, 0.98) 100%);
-      border-color: rgba(248, 96, 80, 0.86);
+    .shell-icon {
+      width: 14px;
+      height: 30px;
+      border-radius: 3px 3px 2px 2px;
+      background: linear-gradient(180deg, #982620 0%, #6c1814 68%, #c9a452 68%, #8f6f2d 100%);
+      border: 1px solid rgba(255, 224, 160, 0.35);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      transition: opacity 0.15s ease, transform 0.15s ease;
     }
 
-    #shoot-btn.reloading {
-      border-color: rgba(125, 120, 114, 0.28);
-      color: rgba(180, 175, 168, 0.52);
-      background: linear-gradient(180deg, rgba(20, 20, 22, 0.84) 0%, rgba(10, 10, 12, 0.92) 100%);
+    .shell-icon.spent {
+      opacity: 0.18;
+      transform: translateY(4px) scale(0.9);
+      filter: grayscale(1);
     }
 
-    #reload-fill {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 0%;
-      background: rgba(202, 52, 44, 0.28);
-      pointer-events: none;
-    }
-
-    #shoot-label {
-      position: relative;
-      z-index: 2;
-    }
-
-    .desktop-hint {
-      margin-top: 6px;
+    #reload-status {
       font-size: 10.5px;
-      letter-spacing: 0.15em;
-      color: rgba(175, 170, 160, 0.38);
+      letter-spacing: 0.22em;
+      color: #d8a96a;
       text-transform: uppercase;
+      min-height: 14px;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
     }
 
-    @media (hover: none) and (pointer: coarse) {
-      .desktop-hint {
-        display: none;
-      }
+    .tap-hint {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      color: rgba(180, 175, 165, 0.38);
+      text-transform: uppercase;
     }
 
     /* =========================================================================
@@ -201,7 +206,7 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 50% 36%, rgba(15, 17, 24, 0.86) 0%, rgba(2, 3, 5, 0.97) 76%);
+      background: radial-gradient(circle at 50% 34%, rgba(16, 18, 26, 0.88) 0%, rgba(2, 3, 5, 0.98) 76%);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -210,7 +215,8 @@
       z-index: 30;
       text-align: center;
       opacity: 1;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
+      overflow-y: auto;
     }
 
     .overlay.hidden {
@@ -219,49 +225,49 @@
     }
 
     .title-glow {
-      font-size: clamp(38px, 11.5vw, 66px);
+      font-size: clamp(38px, 11.5vw, 64px);
       font-weight: 900;
       letter-spacing: 0.24em;
       color: #ece6d8;
-      text-shadow: 0 0 24px rgba(235, 196, 120, 0.3), 0 4px 18px rgba(0, 0, 0, 0.95);
-      margin-bottom: 6px;
+      text-shadow: 0 0 24px rgba(235, 196, 120, 0.32), 0 4px 18px rgba(0, 0, 0, 0.95);
+      margin-bottom: 4px;
       animation: bulbTitleFlicker 4.8s infinite;
     }
 
     @keyframes bulbTitleFlicker {
       0%, 18%, 20%, 61%, 63%, 100% { opacity: 1; }
-      19%, 62% { opacity: 0.25; }
+      19%, 62% { opacity: 0.24; }
     }
 
     .subtitle {
-      font-size: clamp(10.5px, 2.8vw, 13px);
+      font-size: clamp(10.5px, 2.8vw, 12.5px);
       letter-spacing: 0.26em;
-      color: #b44a40;
+      color: #b84a40;
       text-transform: uppercase;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .headphones-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border: 1px solid rgba(215, 188, 128, 0.32);
       border-radius: 999px;
       background: rgba(24, 20, 14, 0.65);
       color: #dfd0a8;
-      font-size: 11px;
+      font-size: 10.5px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .rules-card {
       width: min(92vw, 390px);
       background: rgba(7, 9, 13, 0.85);
-      border: 1px solid rgba(190, 184, 172, 0.16);
+      border: 1px solid rgba(190, 184, 172, 0.15);
       border-radius: 8px;
-      padding: 14px 16px;
+      padding: 12px 14px;
       margin-bottom: 14px;
       text-align: center;
     }
@@ -269,10 +275,10 @@
     .rules-lines {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      font-size: clamp(11px, 3vw, 13px);
-      line-height: 1.45;
-      letter-spacing: 0.1em;
+      gap: 6px;
+      font-size: clamp(10.5px, 2.9vw, 12.5px);
+      line-height: 1.4;
+      letter-spacing: 0.09em;
       color: #cbc4b6;
       text-transform: uppercase;
     }
@@ -282,55 +288,185 @@
     }
 
     .rules-lines .warn {
-      color: #d4584c;
+      color: #d8584c;
       font-weight: 700;
     }
 
+    /* Hardcore Toggle Switch */
+    .hc-toggle-card {
+      width: min(92vw, 390px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(18, 8, 9, 0.72);
+      border: 1px solid rgba(195, 62, 52, 0.32);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .hc-toggle-card.active {
+      background: rgba(54, 12, 12, 0.86);
+      border-color: rgba(240, 82, 68, 0.78);
+      box-shadow: 0 0 18px rgba(205, 42, 34, 0.25);
+    }
+
+    .hc-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #f0dcd8;
+      text-transform: uppercase;
+    }
+
+    .hc-sub {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: #b88c86;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .switch-track {
+      flex-shrink: 0;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(35, 32, 34, 0.9);
+      border: 1px solid rgba(200, 180, 175, 0.26);
+      position: relative;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .hc-toggle-card.active .switch-track {
+      background: #b82820;
+      border-color: #ff7a6e;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #dfd8d2;
+      transition: transform 0.18s ease;
+    }
+
+    .hc-toggle-card.active .switch-thumb {
+      transform: translateX(20px);
+      background: #fff5f2;
+    }
+
+    /* Records Bar */
     .record-bar {
       font-size: 11px;
-      letter-spacing: 0.16em;
-      color: #8f897d;
+      letter-spacing: 0.14em;
+      color: #948e82;
       text-transform: uppercase;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .record-bar span {
-      color: #dfd5c0;
+      color: #e6dac0;
       font-weight: 700;
     }
 
+    /* Mode Buttons */
+    .mode-buttons {
+      width: min(92vw, 390px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .primary-btn {
-      width: min(88vw, 340px);
-      padding: 16px 20px;
-      background: linear-gradient(180deg, #681a15 0%, #310c09 100%);
-      border: 1px solid rgba(226, 92, 76, 0.58);
+      width: 100%;
+      padding: 15px 18px;
+      background: linear-gradient(180deg, #741c16 0%, #360c09 100%);
+      border: 1px solid rgba(235, 96, 80, 0.64);
       border-radius: 8px;
-      color: #f4ece8;
+      color: #f6eeea;
       font-family: inherit;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.88);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.88);
       transition: transform 0.08s ease, background 0.15s ease;
     }
 
     .primary-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
+    }
+
+    .btn-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      color: rgba(242, 214, 206, 0.78);
+      margin-top: 3px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 13px 18px;
+      background: linear-gradient(180deg, rgba(30, 32, 38, 0.92) 0%, rgba(14, 15, 19, 0.96) 100%);
+      border: 1px solid rgba(190, 184, 172, 0.28);
+      border-radius: 8px;
+      color: #e6dfd2;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.75);
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.97);
     }
 
     /* End Screen */
+    .end-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(18, 20, 26, 0.85);
+      border: 1px solid rgba(190, 184, 172, 0.22);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: #c8c0b2;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .end-mode-pill .hc-tag {
+      color: #ff6e62;
+      font-weight: 700;
+    }
+
     .end-title {
       font-size: clamp(26px, 8vw, 44px);
       font-weight: 900;
       letter-spacing: 0.16em;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       text-transform: uppercase;
     }
 
     .end-title.fail {
-      color: #d44236;
+      color: #d64236;
       text-shadow: 0 0 24px rgba(210, 38, 28, 0.45);
     }
 
@@ -340,28 +476,46 @@
     }
 
     .end-cause {
-      font-size: clamp(13px, 3.6vw, 16px);
+      font-size: clamp(12.5px, 3.5vw, 15.5px);
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.13em;
       color: #f0e8dc;
       text-transform: uppercase;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .end-reason {
-      font-size: clamp(11.5px, 3.1vw, 13.5px);
+      font-size: clamp(11px, 3vw, 13px);
       color: #aba598;
       max-width: 360px;
       line-height: 1.5;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+    }
+
+    .new-best-banner {
+      display: none;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      background: rgba(216, 169, 106, 0.16);
+      border: 1px solid rgba(235, 194, 120, 0.5);
+      color: #f2d494;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .new-best-banner.visible {
+      display: inline-block;
     }
 
     .stats-grid {
-      width: min(90vw, 360px);
+      width: min(92vw, 370px);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 9px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
 
     .stat-item {
@@ -384,75 +538,116 @@
       font-weight: 700;
       color: #eee8db;
     }
+
+    .end-actions {
+      width: min(92vw, 370px);
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
   <div id="game-wrapper">
     <canvas id="game-canvas"></canvas>
 
-    <!-- Minimal Top-Corner HUD -->
+    <!-- Minimal Top HUD (Hidden in Hardcore Mode) -->
     <div id="hud">
-      <div class="hud-box">SAFE <span class="val" id="hud-saved">00</span>/20</div>
+      <div class="hud-box">SAVED <span class="val" id="hud-saved">00</span><span id="hud-saved-target">/20</span></div>
       <div class="hud-right">
-        <div class="hud-box">WAVE <span class="val" id="hud-wave">01</span>/<span id="hud-wave-total">28</span></div>
-        <button id="mute-btn" aria-label="Toggle Sound" title="Toggle Sound">
-          <svg id="icon-sound-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-          <svg id="icon-sound-off" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
-        </button>
+        <div class="hud-box act-badge" id="hud-act">ACT I</div>
       </div>
     </div>
 
-    <!-- Ergonomic Bottom Trigger Bar -->
-    <div id="trigger-container">
-      <button id="shoot-btn" type="button">
-        <div id="reload-fill"></div>
-        <span id="shoot-label">SHOOT</span>
-      </button>
-      <div class="desktop-hint">SPACEBAR OR CLICK ANYWHERE TO FIRE</div>
+    <!-- Mute Button -->
+    <button id="mute-btn" aria-label="Toggle Sound" title="Toggle Sound">
+      <svg id="icon-sound-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      <svg id="icon-sound-off" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+    </button>
+
+    <!-- Bottom Double-Barrel Shells Indicator (Hidden in Hardcore Mode) -->
+    <div id="shells-hud">
+      <div id="reload-status"></div>
+      <div class="shells-row">
+        <div class="shell-icon" id="shell-1"></div>
+        <div class="shell-icon" id="shell-2"></div>
+      </div>
+      <div class="tap-hint">TAP SCREEN OR PRESS SPACE TO FIRE</div>
     </div>
 
     <!-- Title Screen -->
     <div id="title-screen" class="overlay">
       <div class="title-glow">DEAD BULB</div>
-      <div class="subtitle">By Nikolai</div>
+      <div class="subtitle">HOLD THE HALLWAY UNTIL DAWN</div>
       <div class="headphones-badge">
-        <span>&#127911;</span> USE HEADPHONES
+        <span>&#127911;</span> HEADPHONES RECOMMENDED
       </div>
+
       <div class="rules-card">
         <div class="rules-lines">
-          <div><strong>WAIT FOR THE LIGHT.</strong> LET 20 HUMANS PASS.</div>
+          <div><strong>TAP / CLICK / SPACE</strong> TO FIRE DOUBLE-BARREL.</div>
           <div><span class="warn">SHOOT EVERY DEMON</span> BEFORE THE RUG.</div>
-          <div>WATCH FOR <strong>MIMICS &amp; PAIRS</strong>.</div>
+          <div>LET HUMANS PASS. WATCH FOR <strong>MIMICS &amp; PAIRS</strong>.</div>
         </div>
       </div>
-      <div class="record-bar">BEST SAFE: <span id="rec-best">0</span> &nbsp;|&nbsp; WINS: <span id="rec-wins">0</span></div>
-      <button id="start-btn" class="primary-btn" type="button">TAP TO START</button>
+
+      <!-- Hardcore Mode Toggle -->
+      <div id="hc-toggle" class="hc-toggle-card" role="switch" aria-checked="false" tabindex="0">
+        <div>
+          <div class="hc-title">HARDCORE MODE</div>
+          <div class="hc-sub">NO HUD (INCL. SHELLS) &bull; -30% FLASH</div>
+        </div>
+        <div class="switch-track"><div class="switch-thumb"></div></div>
+      </div>
+
+      <div class="record-bar" id="record-bar">
+        BEST STREAK: <span id="rec-endless">0</span> &nbsp;|&nbsp; SURVIVE WINS: <span id="rec-wins">0</span>
+      </div>
+
+      <!-- Mode Buttons: ENDLESS BLACKOUT First, SURVIVE Second -->
+      <div class="mode-buttons">
+        <button id="btn-endless" class="primary-btn" type="button">
+          ENDLESS BLACKOUT
+          <span class="btn-sub">INFINITE ESCALATION &bull; BEAT YOUR STREAK</span>
+        </button>
+        <button id="btn-survive" class="secondary-btn" type="button">
+          SURVIVE (20 SAVES)
+          <span class="btn-sub">3 ACTS &bull; HOLD OUT UNTIL DAWN</span>
+        </button>
+      </div>
     </div>
 
     <!-- Game Over / Victory Screen -->
     <div id="end-screen" class="overlay hidden">
+      <div class="end-mode-pill" id="end-mode-pill">ENDLESS BLACKOUT</div>
       <div id="end-title" class="end-title fail">GAME OVER</div>
       <div id="end-cause" class="end-cause">YOU SHOT AN INNOCENT</div>
       <div id="end-reason" class="end-reason">Hold your fire until the bulb confirms a demon.</div>
+      <div id="new-best-banner" class="new-best-banner">NEW BEST STREAK!</div>
+
       <div class="stats-grid">
         <div class="stat-item">
-          <div class="stat-label">Safe</div>
-          <div class="stat-value" id="stat-saved">0 / 20</div>
+          <div class="stat-label" id="stat-saved-label">Saved</div>
+          <div class="stat-value" id="stat-saved">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label" id="stat-second-label">Best Streak</div>
+          <div class="stat-value" id="stat-second">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Avg Reaction</div>
+          <div class="stat-value" id="stat-reaction">--</div>
         </div>
         <div class="stat-item">
           <div class="stat-label">Demons Killed</div>
           <div class="stat-value" id="stat-killed">0</div>
         </div>
-        <div class="stat-item">
-          <div class="stat-label">Mimics Caught</div>
-          <div class="stat-value" id="stat-mimics">0</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">Best Reaction</div>
-          <div class="stat-value" id="stat-reaction">--</div>
-        </div>
       </div>
-      <button id="restart-btn" class="primary-btn" type="button">RETRY</button>
+
+      <div class="end-actions">
+        <button id="retry-btn" class="primary-btn" type="button">RETRY</button>
+        <button id="menu-btn" class="secondary-btn" type="button">MENU</button>
+      </div>
     </div>
   </div>
 
@@ -461,8 +656,8 @@
 
     /* =========================================================================
        1. GITHUB PAGES WALL PHOTO AUTO-LOADER (NO UPLOAD UI)
-          Automatically checks ./cat, ./photo1, ./photo2 (.png/.jpg/.jpeg/.webp).
-          Falls back cleanly to procedural framed art if files are not present.
+          Automatically checks ./cat, ./photo1, ./photo2 with .jpg/.jpeg/.png/.webp.
+          Falls back cleanly to procedural illustrated framed art if missing.
        ========================================================================= */
     const wallPhotos = {
       cat:    { img: null, loaded: false, base: './cat' },
@@ -481,7 +676,7 @@
     }
 
     async function initWallPhotos() {
-      const exts = ['.png', '.jpg', '.jpeg', '.webp'];
+      const exts = ['.jpg', '.jpeg', '.png', '.webp'];
       for (const slot of ['cat', 'photo1', 'photo2']) {
         const entry = wallPhotos[slot];
         for (const ext of exts) {
@@ -490,7 +685,7 @@
             entry.loaded = true;
             break;
           } catch (_) {
-            // Try next extension
+            // Try next extension silently
           }
         }
       }
@@ -498,13 +693,14 @@
     initWallPhotos();
 
     /* =========================================================================
-       2. LAYERED WEB AUDIO API HORROR SOUND ENGINE (100% SYNTHESIZED)
+       2. LAYERED WEB AUDIO API HORROR SOUND ENGINE (ZERO EXTERNAL FILES)
           - Procedural ConvolverNode Corridor Reverb
-          - 3-Formant Infant Vocal Tract Synthesizer (Baby Crying & Screaming)
+          - 3-Formant Infant Vocal Tract Synthesizer (Baby Crying + Gasps)
           - 3-Formant Distant Screams, Floorboard Creaks, Knocks, Whispers
           - 60Hz/120Hz Bulb Hum, Sputter Crackle, Relay Click
-          - Dynamic Demon Terror Surge -> Instant Ear-Ringing Silence on Kill
-          - Punchy Shotgun Blast + 0.58s Metallic Pump-Rack Reload
+          - Dynamic Demon Terror Surge -> Abrupt Ear-Ringing Silence on Kill
+          - Heavy Double-Barrel Blast + Break-Action Shell Eject/Snap Reload
+          - Quiet Inter-Wave Shell Top-Up Click
        ========================================================================= */
     class HorrorAudio {
       constructor() {
@@ -536,13 +732,11 @@
         this.masterGain.gain.value = this.muted ? 0 : 0.92;
         this.masterGain.connect(this.ctx.destination);
 
-        // Pre-generate 2.5s white noise buffer
         const bufSize = Math.floor(this.ctx.sampleRate * 2.5);
         this.noiseBuffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
         const data = this.noiseBuffer.getChannelData(0);
         for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
 
-        // Synthesize dark corridor impulse response for ConvolverNode
         this.reverbNode = this.ctx.createConvolver();
         this.reverbNode.buffer = this.createCorridorImpulse(2.3, 3.1);
         const reverbGain = this.ctx.createGain();
@@ -552,7 +746,7 @@
 
         this.startAmbientDrone();
         this.setupBulbHum();
-        this.nextDistantSoundTime = performance.now() + 3400;
+        this.nextDistantSoundTime = performance.now() + 3200;
       }
 
       createCorridorImpulse(duration, decay) {
@@ -580,7 +774,7 @@
         const now = this.ctx.currentTime;
         const lp = this.ctx.createBiquadFilter();
         lp.type = 'lowpass';
-        lp.frequency.value = 90;
+        lp.frequency.value = 92;
         const g = this.ctx.createGain();
         g.gain.value = 0.14;
         lp.connect(g);
@@ -594,7 +788,6 @@
           osc.start(now);
         });
 
-        // Cold wind through ajar front door
         const wind = this.ctx.createBufferSource();
         wind.buffer = this.noiseBuffer;
         wind.loop = true;
@@ -677,7 +870,7 @@
 
       tickDistantAmbience(nowMs) {
         if (!this.ctx || this.muted || nowMs < this.nextDistantSoundTime) return;
-        this.nextDistantSoundTime = nowMs + rand(5500, 12000);
+        this.nextDistantSoundTime = nowMs + rand(5500, 11500);
 
         const pan = rand(-0.88, 0.88);
         const r = Math.random();
@@ -692,10 +885,6 @@
         }
       }
 
-      /**
-       * 3-Formant Infant Vocal Tract Synthesizer (420Hz-680Hz contour,
-       * cry fry/tremolo, ragged inhales/gasps between wails).
-       */
       playRealisticBabyCry(pan) {
         if (!this.ctx) return;
         const bus = this.createSpatialCorridorBus(pan, 0.28, 0.92);
@@ -781,7 +970,6 @@
           vib.stop(t0 + b.dur + 0.04);
           breath.stop(t0 + b.dur + 0.04);
 
-          // Ragged gasping inhale between wails
           if (idx < bursts.length - 1) {
             const gaspTime = t0 + b.dur + 0.05;
             const gasp = this.ctx.createBufferSource();
@@ -1015,12 +1203,12 @@
         osc.type = 'sine';
         osc.frequency.value = 4300;
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.06, now);
-        g.gain.exponentialRampToValueAtTime(0.0004, now + 1.1);
+        g.gain.setValueAtTime(0.055, now);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + 1.0);
         osc.connect(g);
         g.connect(this.masterGain);
         osc.start(now);
-        osc.stop(now + 1.15);
+        osc.stop(now + 1.05);
       }
 
       playBulbClick(isOn) {
@@ -1055,6 +1243,11 @@
           osc.frequency.exponentialRampToValueAtTime(74, now + 0.055);
           gain.gain.setValueAtTime(vol * 0.72, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        } else if (style === 'sprint') {
+          osc.frequency.setValueAtTime(128 - progress * 25, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + 0.065);
+          gain.gain.setValueAtTime(vol * 1.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
         } else {
           osc.frequency.setValueAtTime(108 - progress * 30, now);
           osc.frequency.exponentialRampToValueAtTime(34, now + 0.085);
@@ -1163,7 +1356,7 @@
         const sub = this.ctx.createOscillator();
         const subGain = this.ctx.createGain();
         sub.type = 'sine';
-        sub.frequency.setValueAtTime(160, now);
+        sub.frequency.setValueAtTime(165, now);
         sub.frequency.exponentialRampToValueAtTime(22, now + 0.24);
         subGain.gain.setValueAtTime(0.96, now);
         subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
@@ -1189,28 +1382,75 @@
         noise.stop(now + 0.6);
       }
 
-      playPumpReload() {
+      /**
+       * 1.30s Break-Action Double-Barrel Reload:
+       * hinge break -> brass shells ejecting clink -> shells insert -> snap shut
+       */
+      playBreakActionReload() {
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
-        // Crisp 0.58s metallic pump-rack reload
-        const clack = (delay, freq) => {
+
+        const metallicClick = (delay, freq, q = 5.0, vol = 0.34, dur = 0.065) => {
           const src = this.ctx.createBufferSource();
           src.buffer = this.noiseBuffer;
           const bp = this.ctx.createBiquadFilter();
           bp.type = 'bandpass';
           bp.frequency.value = freq;
-          bp.Q.value = 4.0;
+          bp.Q.value = q;
           const g = this.ctx.createGain();
-          g.gain.setValueAtTime(0.36, now + delay);
-          g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.058);
+          g.gain.setValueAtTime(vol, now + delay);
+          g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
           src.connect(bp);
           bp.connect(g);
           g.connect(this.masterGain);
           src.start(now + delay);
-          src.stop(now + delay + 0.068);
+          src.stop(now + delay + dur + 0.015);
         };
-        clack(0.18, 1950);
-        clack(0.36, 2650);
+
+        const brassClink = (delay, pitch) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(pitch, now + delay);
+          osc.frequency.exponentialRampToValueAtTime(pitch * 0.85, now + delay + 0.09);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.14, now + delay);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + delay + 0.11);
+          osc.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now + delay);
+          osc.stop(now + delay + 0.12);
+        };
+
+        // 0.16s: Break open hinge
+        metallicClick(0.16, 1300, 4.0, 0.36, 0.08);
+        // 0.30s & 0.40s: Two spent brass shells eject & clink
+        brassClink(0.30, 3200);
+        brassClink(0.40, 2950);
+        // 0.68s & 0.84s: Two fresh shells slide into chambers
+        metallicClick(0.68, 1700, 5.5, 0.24, 0.055);
+        metallicClick(0.84, 1850, 5.5, 0.24, 0.055);
+        // 1.14s: Heavy mechanical snap shut
+        metallicClick(1.14, 2400, 3.2, 0.48, 0.09);
+      }
+
+      /** Subtle quiet shell-insert click when auto-topping up 1 shell between waves */
+      playQuietTopUp() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1950;
+        bp.Q.value = 5.5;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(this.masterGain);
+        src.start(now);
+        src.stop(now + 0.06);
       }
 
       playHumanSaved() {
@@ -1308,11 +1548,14 @@
     }
 
     /* =========================================================================
-       3. FASTER PACING CONSTANTS, ARCHETYPES & 28-WAVE DECK (20 SAVES TO WIN)
+       3. CONSTANTS, ARCHETYPES & DYNAMIC THREE-ACT + ENDLESS WAVE GENERATOR
        ========================================================================= */
     const TARGET_SAVED = 20;
-    const RELOAD_DURATION = 0.58;
-    const GRACE_WINDOW = 0.26;
+    const FOLLOWUP_COOLDOWN = 0.20;
+    const BREAK_RELOAD_DURATION = 1.30;
+    const NORMAL_GRACE_WINDOW = 0.25;
+    const HC_GRACE_WINDOW = 0.22;
+    const HC_MIN_FLASH = 0.48;
 
     const HUMAN_ARCHETYPES = [
       { id: 'old_man',     label: 'AN INNOCENT OLD MAN',   heightClass: 'normal', stepStyle: 'elder' },
@@ -1333,24 +1576,30 @@
 
     function rand(min, max) { return min + Math.random() * (max - min); }
     function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-    function shuffle(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
+
+    function getCurrentAct(savedCount) {
+      if (savedCount < 8) return 1;
+      if (savedCount < 15) return 2;
+      if (savedCount < 20) return 3;
+      return 4; // Endless Blackout (Save 20+)
     }
 
-    function makeHumanEntity(spawnDelay, totalDur, isLingering = false) {
+    function makeHumanEntity(spawnDelay, totalDur, opts = {}) {
       const arch = pick(HUMAN_ARCHETYPES);
       return {
         isDemon: false,
         isMimic: false,
-        isLingering,
+        isNearHuman: false,
+        isFreezer: !!opts.isFreezer,
+        isDarkSprinter: false,
+        freezeDur: opts.isFreezer ? rand(0.50, 0.88) : 0,
+        freezeRemaining: 0,
+        freezeTriggered: false,
         humanType: arch.id,
         humanLabel: arch.label,
         demonType: null,
         demonName: null,
+        nearHumanTell: null,
         heightClass: arch.heightClass,
         stepStyle: arch.stepStyle,
         spawnDelay,
@@ -1363,28 +1612,38 @@
         mimicSnapped: false,
         revealedAt: null,
         postFlashGrace: 0,
-        stepTimer: 0.2 + Math.random() * 0.12,
+        stepTimer: 0.18 + Math.random() * 0.12,
         laneOffset: spawnDelay > 0 ? (Math.random() < 0.5 ? -0.075 : 0.075) : 0
       };
     }
 
-    function makeDemonEntity(spawnDelay, totalDur, forceMimic = false) {
-      const arch = pick(DEMON_ARCHETYPES);
-      if (forceMimic) {
+    function makeDemonEntity(spawnDelay, totalDur, opts = {}) {
+      const forceMimic = !!opts.isMimic;
+      const forceNearHuman = !!opts.isNearHuman;
+      const isDarkSprinter = !!opts.isDarkSprinter;
+
+      if (forceNearHuman) {
         const disguise = pick(HUMAN_ARCHETYPES);
+        const tell = pick(['hollow_grin', 'snapped_neck']);
         return {
           isDemon: true,
-          isMimic: true,
-          isLingering: false,
+          isMimic: false,
+          isNearHuman: true,
+          isFreezer: false,
+          isDarkSprinter,
+          freezeDur: 0,
+          freezeRemaining: 0,
+          freezeTriggered: false,
           humanType: disguise.id,
           humanLabel: disguise.label,
-          demonType: arch.id,
-          demonName: `MIMIC (${arch.name})`,
+          demonType: 'near_human',
+          demonName: 'THE NEAR-HUMAN DOPPELGÄNGER',
+          nearHumanTell: tell,
           heightClass: disguise.heightClass,
           stepStyle: disguise.stepStyle,
           spawnDelay,
           totalDur,
-          mimicDelay: rand(0.75, 1.15),
+          mimicDelay: null,
           elapsed: 0,
           progress: 0,
           alive: true,
@@ -1392,7 +1651,41 @@
           mimicSnapped: false,
           revealedAt: null,
           postFlashGrace: 0,
-          stepTimer: 0.2 + Math.random() * 0.12,
+          stepTimer: 0.18 + Math.random() * 0.12,
+          laneOffset: spawnDelay > 0 ? (Math.random() < 0.5 ? -0.075 : 0.075) : 0
+        };
+      }
+
+      const arch = pick(DEMON_ARCHETYPES);
+      if (forceMimic) {
+        const disguise = pick(HUMAN_ARCHETYPES);
+        return {
+          isDemon: true,
+          isMimic: true,
+          isNearHuman: false,
+          isFreezer: false,
+          isDarkSprinter: false,
+          freezeDur: 0,
+          freezeRemaining: 0,
+          freezeTriggered: false,
+          humanType: disguise.id,
+          humanLabel: disguise.label,
+          demonType: arch.id,
+          demonName: `MIMIC (${arch.name})`,
+          nearHumanTell: null,
+          heightClass: disguise.heightClass,
+          stepStyle: disguise.stepStyle,
+          spawnDelay,
+          totalDur,
+          mimicDelay: rand(0.72, 1.12),
+          elapsed: 0,
+          progress: 0,
+          alive: true,
+          resolved: false,
+          mimicSnapped: false,
+          revealedAt: null,
+          postFlashGrace: 0,
+          stepTimer: 0.18 + Math.random() * 0.12,
           laneOffset: spawnDelay > 0 ? (Math.random() < 0.5 ? -0.075 : 0.075) : 0
         };
       }
@@ -1400,11 +1693,17 @@
       return {
         isDemon: true,
         isMimic: false,
-        isLingering: false,
+        isNearHuman: false,
+        isFreezer: false,
+        isDarkSprinter,
+        freezeDur: 0,
+        freezeRemaining: 0,
+        freezeTriggered: false,
         humanType: null,
         humanLabel: null,
         demonType: arch.id,
         demonName: arch.name,
+        nearHumanTell: null,
         heightClass: arch.heightClass,
         stepStyle: 'normal',
         spawnDelay,
@@ -1417,154 +1716,187 @@
         mimicSnapped: false,
         revealedAt: null,
         postFlashGrace: 0,
-        stepTimer: 0.2 + Math.random() * 0.12,
+        stepTimer: 0.18 + Math.random() * 0.12,
         laneOffset: spawnDelay > 0 ? (Math.random() < 0.5 ? -0.075 : 0.075) : 0
       };
     }
 
     /**
-     * Generates 28 escalating waves (~40 total entities) guaranteeing 23 humans
-     * so the 20-save goal is always fair and winnable.
+     * Dynamically generates the next wave based on current Act (1..4) and Hardcore mode.
+     * Escalates smoothly up to a hard fair ceiling around Save 35-40 in Endless Blackout.
      */
-    function buildWaveDeck() {
-      // Act 1 (8 waves -> 6 humans, 3 demons)
-      const act1 = shuffle([
-        'solo_human', 'solo_human', 'solo_human',
-        'solo_lingering_human', 'pair_two_humans',
-        'solo_demon', 'solo_demon', 'solo_demon'
-      ]);
+    function generateNextWave(savedCount, hardcore) {
+      const act = getCurrentAct(savedCount);
+      // Endless intensity ramps from 0.0 at Save 20 to 1.0 at Save 38 (hard fair ceiling)
+      const endlessRamp = savedCount > 20 ? Math.min(1.0, (savedCount - 20) / 18) : 0;
 
-      // Act 2 (10 waves -> 9 humans, 6 demons)
-      const act2 = shuffle([
-        'solo_human', 'solo_lingering_human',
-        'pair_two_humans', 'pair_two_humans',
-        'pair_demon_human', 'pair_human_demon', 'pair_human_mimic',
-        'solo_mimic', 'solo_demon', 'pair_two_demons'
-      ]);
+      // Pick wave archetype according to Act
+      let pool = [];
+      if (act === 1) {
+        pool = ['solo_human', 'solo_human', 'solo_human', 'solo_demon', 'solo_demon'];
+        if (savedCount >= 4) pool.push('solo_human_freeze', 'pair_two_humans');
+      } else if (act === 2) {
+        pool = [
+          'solo_human', 'solo_human_freeze', 'solo_demon', 'solo_mimic',
+          'pair_two_humans', 'pair_two_demons', 'pair_demon_human',
+          'pair_human_demon', 'pair_human_mimic'
+        ];
+      } else if (act === 3) {
+        pool = [
+          'solo_human_freeze', 'solo_late_human', 'solo_late_demon',
+          'solo_mimic', 'solo_near_human',
+          'pair_two_humans', 'pair_two_demons', 'pair_demon_human',
+          'pair_human_demon', 'pair_human_mimic'
+        ];
+      } else {
+        // Act 4: Endless Blackout (Save 20+)
+        pool = [
+          'solo_late_human', 'solo_late_demon', 'solo_mimic', 'solo_near_human',
+          'pair_two_humans', 'pair_two_demons', 'pair_two_demons',
+          'pair_demon_human', 'pair_human_demon', 'pair_human_mimic'
+        ];
+        if (endlessRamp > 0.4) pool.push('pair_two_demons', 'solo_near_human', 'pair_human_mimic');
+      }
 
-      // Act 3 (10 waves -> 8 humans, 8 demons)
-      const act3 = shuffle([
-        'solo_late_human', 'solo_late_human',
-        'solo_late_demon', 'solo_late_demon',
-        'pair_two_humans', 'pair_demon_human',
-        'pair_human_demon', 'pair_human_mimic',
-        'pair_two_demons', 'solo_mimic'
-      ]);
+      const type = pick(pool);
 
-      const waveTypes = [...act1, ...act2, ...act3];
+      // Base timing scaled by Act & Endless Ramp
+      const speedFactor = 1.0 + (act - 1) * 0.06 + endlessRamp * 0.16;
+      let dimDur = rand(1.10, 1.60) / speedFactor;
+      let litDur = rand(1.10, 1.38) / speedFactor;
+      let isLateFlash = false;
 
-      return waveTypes.map((type, idx) => {
-        const diff = idx / (waveTypes.length - 1);
-        let dimDur = rand(1.05, 1.65);
-        let litDur = rand(1.0, 1.3);
-        let isLateFlash = false;
-        let entities = [];
+      // Dark-sprinter & Near-Human probabilities
+      const darkSprinterChance = act === 1 ? 0 : (act === 2 ? 0.30 : (act === 3 ? 0.42 : 0.45 + endlessRamp * 0.25));
+      const nearHumanChance = act < 3 ? 0 : (act === 3 ? 0.32 : 0.36 + endlessRamp * 0.22);
+      const freezerChance = savedCount < 5 ? 0 : (act === 1 ? 0.35 : 0.38);
 
-        switch (type) {
-          case 'solo_human':
-            entities = [makeHumanEntity(0, dimDur + litDur, false)];
-            break;
+      // Apply Hardcore Short Fuse (-30% flash duration, clamped at mobile-fair 0.48s)
+      const applyShortFuse = (dur) => hardcore ? Math.max(HC_MIN_FLASH, dur * 0.70) : dur;
 
-          case 'solo_lingering_human':
-            litDur = rand(1.55, 2.05);
-            entities = [makeHumanEntity(0, dimDur + litDur, true)];
-            break;
+      let entities = [];
 
-          case 'solo_demon':
-            litDur = rand(0.95, 1.25) - diff * 0.08;
-            entities = [makeDemonEntity(0, dimDur + litDur, false)];
-            break;
-
-          case 'solo_mimic': {
-            const m = makeDemonEntity(0, 0, true);
-            const postSnap = rand(0.75, 0.95) - diff * 0.08;
-            litDur = m.mimicDelay + postSnap;
-            m.totalDur = dimDur + litDur;
-            entities = [m];
-            break;
-          }
-
-          case 'solo_late_human':
-            dimDur = rand(1.85, 2.25);
-            litDur = rand(0.62, 0.85);
-            isLateFlash = true;
-            entities = [makeHumanEntity(0, dimDur + litDur, false)];
-            break;
-
-          case 'solo_late_demon':
-            dimDur = rand(1.85, 2.25);
-            litDur = rand(0.60, 0.85);
-            isLateFlash = true;
-            entities = [makeDemonEntity(0, dimDur + litDur, false)];
-            break;
-
-          case 'pair_two_humans': {
-            const stagger = rand(0.85, 1.12);
-            const leadDur = dimDur + rand(1.05, 1.3);
-            litDur = (leadDur - dimDur) + stagger + 0.25;
-            entities = [
-              makeHumanEntity(0, leadDur, false),
-              makeHumanEntity(stagger, leadDur, false)
-            ];
-            break;
-          }
-
-          case 'pair_two_demons': {
-            const stagger = rand(0.92, 1.15);
-            const leadDur = dimDur + rand(1.0, 1.22);
-            litDur = (leadDur - dimDur) + stagger + 0.3;
-            entities = [
-              makeDemonEntity(0, leadDur, false),
-              makeDemonEntity(stagger, leadDur, false)
-            ];
-            break;
-          }
-
-          case 'pair_demon_human': {
-            const stagger = rand(0.88, 1.12);
-            const leadDur = dimDur + rand(1.0, 1.22);
-            litDur = (leadDur - dimDur) + stagger + 0.25;
-            entities = [
-              makeDemonEntity(0, leadDur, false),
-              makeHumanEntity(stagger, leadDur, false)
-            ];
-            break;
-          }
-
-          case 'pair_human_demon': {
-            const stagger = rand(0.88, 1.12);
-            const leadDur = dimDur + rand(1.05, 1.28);
-            litDur = (leadDur - dimDur) + stagger + 0.3;
-            entities = [
-              makeHumanEntity(0, leadDur, false),
-              makeDemonEntity(stagger, leadDur, false)
-            ];
-            break;
-          }
-
-          case 'pair_human_mimic': {
-            const stagger = rand(0.85, 1.05);
-            const leadDur = dimDur + rand(1.0, 1.2);
-            const m = makeDemonEntity(stagger, 0, true);
-            m.mimicDelay = rand(1.15, 1.45);
-            m.totalDur = dimDur + m.mimicDelay + 0.85 - stagger;
-            litDur = m.mimicDelay + 0.9;
-            entities = [
-              makeHumanEntity(0, leadDur, false),
-              m
-            ];
-            break;
-          }
+      switch (type) {
+        case 'solo_human': {
+          litDur = applyShortFuse(litDur);
+          entities = [makeHumanEntity(0, dimDur + litDur, { isFreezer: Math.random() < freezerChance })];
+          break;
         }
+        case 'solo_human_freeze': {
+          litDur = applyShortFuse(rand(1.35, 1.65) / speedFactor);
+          entities = [makeHumanEntity(0, dimDur + litDur, { isFreezer: true })];
+          break;
+        }
+        case 'solo_demon': {
+          litDur = applyShortFuse(rand(0.95, 1.25) / speedFactor);
+          entities = [makeDemonEntity(0, dimDur + litDur, {
+            isDarkSprinter: Math.random() < darkSprinterChance,
+            isNearHuman: Math.random() < nearHumanChance
+          })];
+          break;
+        }
+        case 'solo_near_human': {
+          litDur = applyShortFuse(rand(1.05, 1.30) / speedFactor);
+          entities = [makeDemonEntity(0, dimDur + litDur, {
+            isNearHuman: true,
+            isDarkSprinter: Math.random() < darkSprinterChance * 0.5
+          })];
+          break;
+        }
+        case 'solo_mimic': {
+          const m = makeDemonEntity(0, 0, { isMimic: true });
+          const postSnap = applyShortFuse(rand(0.75, 0.96) / speedFactor);
+          litDur = m.mimicDelay + postSnap;
+          m.totalDur = dimDur + litDur;
+          entities = [m];
+          break;
+        }
+        case 'solo_late_human': {
+          dimDur = rand(1.80, 2.20) / speedFactor;
+          litDur = applyShortFuse(rand(0.64, 0.85));
+          isLateFlash = true;
+          entities = [makeHumanEntity(0, dimDur + litDur, { isFreezer: false })];
+          break;
+        }
+        case 'solo_late_demon': {
+          dimDur = rand(1.80, 2.20) / speedFactor;
+          litDur = applyShortFuse(rand(0.62, 0.85));
+          isLateFlash = true;
+          entities = [makeDemonEntity(0, dimDur + litDur, {
+            isNearHuman: Math.random() < nearHumanChance
+          })];
+          break;
+        }
+        case 'pair_two_humans': {
+          const stagger = rand(0.78, 1.02) / speedFactor;
+          const leadLit = applyShortFuse(rand(1.0, 1.25) / speedFactor);
+          const leadDur = dimDur + leadLit;
+          litDur = leadLit + stagger + 0.28;
+          entities = [
+            makeHumanEntity(0, leadDur, { isFreezer: Math.random() < freezerChance * 0.5 }),
+            makeHumanEntity(stagger, leadDur, { isFreezer: false })
+          ];
+          break;
+        }
+        case 'pair_two_demons': {
+          const stagger = rand(0.75, 0.98) / speedFactor;
+          const leadLit = applyShortFuse(rand(0.96, 1.18) / speedFactor);
+          const leadDur = dimDur + leadLit;
+          litDur = leadLit + stagger + 0.30;
+          entities = [
+            makeDemonEntity(0, leadDur, { isNearHuman: Math.random() < nearHumanChance * 0.6 }),
+            makeDemonEntity(stagger, leadDur, { isDarkSprinter: Math.random() < darkSprinterChance * 0.6 })
+          ];
+          break;
+        }
+        case 'pair_demon_human': {
+          const stagger = rand(0.80, 1.04) / speedFactor;
+          const leadLit = applyShortFuse(rand(0.98, 1.20) / speedFactor);
+          const leadDur = dimDur + leadLit;
+          litDur = leadLit + stagger + 0.25;
+          entities = [
+            makeDemonEntity(0, leadDur, { isNearHuman: Math.random() < nearHumanChance }),
+            makeHumanEntity(stagger, leadDur, { isFreezer: false })
+          ];
+          break;
+        }
+        case 'pair_human_demon': {
+          const stagger = rand(0.82, 1.06) / speedFactor;
+          const leadLit = applyShortFuse(rand(1.0, 1.22) / speedFactor);
+          const leadDur = dimDur + leadLit;
+          litDur = leadLit + stagger + 0.30;
+          entities = [
+            makeHumanEntity(0, leadDur, { isFreezer: false }),
+            makeDemonEntity(stagger, leadDur, { isNearHuman: Math.random() < nearHumanChance })
+          ];
+          break;
+        }
+        case 'pair_human_mimic': {
+          const stagger = rand(0.80, 1.02) / speedFactor;
+          const leadLit = applyShortFuse(rand(0.98, 1.18) / speedFactor);
+          const leadDur = dimDur + leadLit;
+          const m = makeDemonEntity(stagger, 0, { isMimic: true });
+          m.mimicDelay = rand(1.08, 1.38);
+          const postSnap = applyShortFuse(0.84 / speedFactor);
+          m.totalDur = dimDur + m.mimicDelay + postSnap - stagger;
+          litDur = m.mimicDelay + postSnap + 0.08;
+          entities = [
+            makeHumanEntity(0, leadDur, { isFreezer: false }),
+            m
+          ];
+          break;
+        }
+      }
 
-        return { type, dimDur, litDur, isLateFlash, entities };
-      });
+      return { type, dimDur, litDur, isLateFlash, entities };
     }
 
     /* =========================================================================
        4. PROCEDURAL CANVAS 2D RENDERER
-          - Cramped Home Hallway + 3 Perspective-Mapped Framed Wall Photos
-          - 5 Humans + 6 Ultra-Scary Demons + RGB-Split Strobe Jumpscares
+          - Cramped Home Hallway + Persistent Scorch/Splatter Marks
+          - 3 Perspective-Mapped Framed Wall Photos (Cat + 2 Haunted)
+          - 5 Humans + 6 Ultra-Scary Demons + Near-Human Demon + RGB Jumpscares
+          - Double-Barrel Shotgun with Independent Recoil & Break-Action Reload
        ========================================================================= */
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
@@ -1596,6 +1928,8 @@
     }));
 
     let smokeParticles = [];
+    let floorStains = []; // Persistent dark scorch/splatter marks accumulated on floor during run
+
     let W = 0, H = 0, DPR = 1;
     function resizeCanvas() {
       DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -1631,7 +1965,7 @@
     }
 
     function drawPerspectiveWallFrame(m, opts) {
-      const { side, tNear, tFar, yTopFrac, yBotFrac, slot, isHaunted, demonVisible } = opts;
+      const { side, tNear, tFar, yTopFrac, yBotFrac, slot, isHaunted, demonVisible, lateAct } = opts;
       const isLeft = side === 'left';
 
       const wallX = (t) => isLeft ? m.backLeft * t : W - (W - m.backRight) * t;
@@ -1646,6 +1980,15 @@
       const y1Bot = wallTopY(tFar)  + (wallBotY(tFar)  - wallTopY(tFar))  * yBotFrac;
 
       ctx.save();
+      // Subtle crooked tilt on haunted frame 1 during Act 3 / Endless
+      if (isHaunted && lateAct && slot === 'photo1') {
+        const midX = (x0 + x1) * 0.5;
+        const midY = (y0Top + y1Bot) * 0.5;
+        ctx.translate(midX, midY);
+        ctx.rotate(0.055);
+        ctx.translate(-midX, -midY);
+      }
+
       // Bevelled wooden frame
       ctx.fillStyle = isHaunted ? '#1c1411' : '#4a3220';
       ctx.strokeStyle = isHaunted ? '#362720' : '#7c5838';
@@ -1691,18 +2034,19 @@
 
       // Subtle horror vignetting ONLY on Haunted Photo 1 & 2 (Cat stays warm & untouched)
       if (isHaunted) {
-        ctx.fillStyle = demonVisible ? 'rgba(20, 4, 6, 0.44)' : 'rgba(10, 10, 14, 0.24)';
+        const darkness = demonVisible ? 0.50 : (lateAct ? 0.34 : 0.22);
+        ctx.fillStyle = demonVisible ? `rgba(22, 4, 6, ${darkness})` : `rgba(10, 10, 14, ${darkness})`;
         ctx.fillRect(0, 0, 1, 1);
-        const vig = ctx.createRadialGradient(0.5, 0.45, 0.16, 0.5, 0.5, 0.72);
+        const vig = ctx.createRadialGradient(0.5, 0.45, 0.15, 0.5, 0.5, 0.72);
         vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, demonVisible ? 'rgba(0,0,0,0.82)' : 'rgba(0,0,0,0.52)');
+        vig.addColorStop(1, demonVisible ? 'rgba(0,0,0,0.85)' : (lateAct ? 'rgba(0,0,0,0.68)' : 'rgba(0,0,0,0.52)'));
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, 1, 1);
       }
 
       // Diagonal glass reflection streak
       const glare = ctx.createLinearGradient(0, 0, 1, 1);
-      glare.addColorStop(0, 'rgba(255,255,255,0.15)');
+      glare.addColorStop(0, 'rgba(255,255,255,0.14)');
       glare.addColorStop(0.35, 'rgba(255,255,255,0.0)');
       glare.addColorStop(1, 'rgba(255,255,255,0.05)');
       ctx.fillStyle = glare;
@@ -1778,7 +2122,7 @@
       }
     }
 
-    function drawHallway(m, time, lightLevel, demonVisible) {
+    function drawHallway(m, time, lightLevel, demonVisible, act) {
       const { cx, doorW, doorH, doorTop, doorBot, bulbY, floorThresholdY, backLeft, backRight, backTop, backBot } = m;
 
       // 1. Ceiling
@@ -1823,12 +2167,24 @@
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(218, 194, 148, 0.65)';
+      ctx.strokeStyle = 'rgba(218, 194, 148, 0.68)';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(cx - rugBotW * 0.5, floorThresholdY);
       ctx.lineTo(cx + rugBotW * 0.5, floorThresholdY);
       ctx.stroke();
+
+      // Persistent dark scorch marks & faint splatter from demon kills
+      for (const st of floorStains) {
+        const sy = backBot + (floorThresholdY - backBot) * st.p;
+        const sx = cx + st.ox * W * (0.35 + st.p * 0.65);
+        const rx = st.rx * (0.4 + st.p * 0.8);
+        const ry = rx * 0.38;
+        ctx.fillStyle = st.isBlood ? 'rgba(34, 4, 6, 0.52)' : 'rgba(6, 5, 6, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, rx, ry, st.rot, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       // 4. Side Walls with Weathered Striped Wallpaper
       const drawWall = (isLeft) => {
@@ -1862,13 +2218,15 @@
       drawWall(false);
 
       // 5. Three Perspective-Mapped Framed Wall Pictures
+      const lateAct = act >= 3;
       drawPerspectiveWallFrame(m, {
         side: 'left',
         tNear: 0.14, tFar: 0.72,
         yTopFrac: 0.28, yBotFrac: 0.58,
         slot: 'cat',
         isHaunted: false,
-        demonVisible: false
+        demonVisible: false,
+        lateAct: false
       });
 
       drawPerspectiveWallFrame(m, {
@@ -1877,7 +2235,8 @@
         yTopFrac: 0.18, yBotFrac: 0.41,
         slot: 'photo1',
         isHaunted: true,
-        demonVisible
+        demonVisible,
+        lateAct
       });
 
       drawPerspectiveWallFrame(m, {
@@ -1886,7 +2245,8 @@
         yTopFrac: 0.45, yBotFrac: 0.75,
         slot: 'photo2',
         isHaunted: true,
-        demonVisible
+        demonVisible,
+        lateAct
       });
 
       // 6. Back Wall & Slightly Ajar Moonlit Front Door
@@ -1971,11 +2331,15 @@
 
     /**
      * 5 Distinct Human Archetypes.
+     * If `nearHumanTell` is passed, renders a Near-Human Demon (normal body/clothes,
+     * stark horror facial wrongness: pitch-black hollow eyes + white pinpricks + split grin or snapped neck).
      */
-    function drawHuman(cx, feetY, scale, type) {
+    function drawHumanOrNearHuman(cx, feetY, scale, type, nearHumanTell = null, isFrozen = false, time = 0) {
       const hMult = type === 'child' ? 0.68 : 1.0;
+      const trembleX = isFrozen ? Math.sin(time * 42) * 1.4 : 0;
+
       ctx.save();
-      ctx.translate(cx, feetY);
+      ctx.translate(cx + trembleX, feetY);
       ctx.scale(scale, scale * hMult);
 
       ctx.fillStyle = type === 'old_woman' ? '#242026' : '#181a20';
@@ -2027,7 +2391,6 @@
         ctx.moveTo(-44, -252); ctx.lineTo(44, -252); ctx.lineTo(40, -114); ctx.lineTo(-40, -114);
         ctx.closePath();
         ctx.fill();
-        // Backpack straps
         ctx.strokeStyle = '#1b2636';
         ctx.lineWidth = 6;
         ctx.beginPath();
@@ -2041,85 +2404,118 @@
       ctx.fillRect(38, -244, 14, 100);
 
       const headY = type === 'old_man' ? -294 : -304;
-      ctx.fillStyle = type === 'old_man' || type === 'old_woman' ? '#d4b8a0' : '#dfbe9f';
-      ctx.fillRect(-9, headY + 26, 18, 22);
+      ctx.save();
+      ctx.translate(0, headY);
+
+      if (nearHumanTell === 'snapped_neck') {
+        ctx.translate(14, 8);
+        ctx.rotate(0.68);
+      }
+
+      ctx.fillStyle = nearHumanTell ? '#d0c8be' : (type === 'old_man' || type === 'old_woman' ? '#d4b8a0' : '#dfbe9f');
+      ctx.fillRect(-9, 26, 18, 22);
       ctx.beginPath();
-      ctx.ellipse(0, headY, 26, 33, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 26, 33, 0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Hair
       if (type === 'old_man') {
         ctx.fillStyle = '#b4b2ac';
         ctx.beginPath();
-        ctx.arc(-20, headY - 8, 9, 0, Math.PI * 2);
-        ctx.arc(20, headY - 8, 9, 0, Math.PI * 2);
+        ctx.arc(-20, -8, 9, 0, Math.PI * 2);
+        ctx.arc(20, -8, 9, 0, Math.PI * 2);
         ctx.fill();
       } else if (type === 'old_woman') {
         ctx.fillStyle = '#c8c6c0';
         ctx.beginPath();
-        ctx.arc(0, headY - 12, 27, Math.PI, Math.PI * 2);
-        ctx.arc(0, headY - 38, 12, 0, Math.PI * 2);
+        ctx.arc(0, -12, 27, Math.PI, Math.PI * 2);
+        ctx.arc(0, -38, 12, 0, Math.PI * 2);
         ctx.fill();
       } else if (type === 'adult_woman') {
         ctx.fillStyle = '#1b1411';
         ctx.beginPath();
-        ctx.arc(0, headY - 10, 28, Math.PI, Math.PI * 2);
+        ctx.arc(0, -10, 28, Math.PI, Math.PI * 2);
         ctx.fill();
-        ctx.fillRect(-29, headY - 10, 10, 56);
-        ctx.fillRect(19, headY - 10, 10, 56);
+        ctx.fillRect(-29, -10, 10, 56);
+        ctx.fillRect(19, -10, 10, 56);
       } else if (type === 'adult_man') {
         ctx.fillStyle = '#1e1713';
         ctx.beginPath();
-        ctx.arc(0, headY - 12, 27, Math.PI, Math.PI * 2);
+        ctx.arc(0, -12, 27, Math.PI, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = 'rgba(28, 22, 18, 0.55)';
-        ctx.beginPath();
-        ctx.arc(0, headY + 8, 23, 0.15, Math.PI - 0.15);
-        ctx.fill();
+        if (!nearHumanTell) {
+          ctx.fillStyle = 'rgba(28, 22, 18, 0.55)';
+          ctx.beginPath();
+          ctx.arc(0, 8, 23, 0.15, Math.PI - 0.15);
+          ctx.fill();
+        }
       } else if (type === 'child') {
         ctx.fillStyle = '#2a1d15';
         ctx.beginPath();
-        ctx.arc(0, headY - 10, 27, Math.PI, Math.PI * 2);
+        ctx.arc(0, -10, 27, Math.PI, Math.PI * 2);
         ctx.fill();
       }
 
-      ctx.fillStyle = '#f4f2ec';
-      ctx.beginPath();
-      ctx.ellipse(-10, headY - 2, 5.5, 4, 0, 0, Math.PI * 2);
-      ctx.ellipse(10, headY - 2, 5.5, 4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#151210';
-      ctx.beginPath();
-      ctx.arc(-10, headY - 2, 2.5, 0, Math.PI * 2);
-      ctx.arc(10, headY - 2, 2.5, 0, Math.PI * 2);
-      ctx.fill();
+      if (nearHumanTell) {
+        // STARK NEAR-HUMAN HORROR FACE: pitch-black hollow eye sockets + white pinpricks + split toothy grin
+        ctx.fillStyle = '#020203';
+        ctx.beginPath();
+        ctx.ellipse(-11, -3, 8.5, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(11, -3, 8.5, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-11, -3, 2.1, 0, Math.PI * 2);
+        ctx.arc(11, -3, 2.1, 0, Math.PI * 2);
+        ctx.fill();
 
-      if (type === 'old_man' || type === 'old_woman') {
-        ctx.strokeStyle = '#554d42';
+        // Unnaturally wide stretched toothy grin
+        ctx.fillStyle = '#080102';
+        ctx.beginPath();
+        ctx.moveTo(-25, 12);
+        ctx.quadraticCurveTo(0, 34, 25, 12);
+        ctx.quadraticCurveTo(0, 19, -25, 12);
+        ctx.fill();
+        ctx.fillStyle = '#f0e6d2';
+        for (let t = -18; t <= 18; t += 4.5) {
+          ctx.fillRect(t - 1.5, 14, 3, 7);
+        }
+      } else {
+        // Normal human eyes & mouth
+        ctx.fillStyle = '#f4f2ec';
+        ctx.beginPath();
+        ctx.ellipse(-10, -2, 5.5, 4, 0, 0, Math.PI * 2);
+        ctx.ellipse(10, -2, 5.5, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#151210';
+        ctx.beginPath();
+        ctx.arc(-10, -2, 2.5, 0, Math.PI * 2);
+        ctx.arc(10, -2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (type === 'old_man' || type === 'old_woman') {
+          ctx.strokeStyle = '#554d42';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(-10, -2, 8.5, 0, Math.PI * 2);
+          ctx.arc(10, -2, 8.5, 0, Math.PI * 2);
+          ctx.moveTo(-2, -2); ctx.lineTo(2, -2);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = '#6c443a';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(-10, headY - 2, 8.5, 0, Math.PI * 2);
-        ctx.arc(10, headY - 2, 8.5, 0, Math.PI * 2);
-        ctx.moveTo(-2, headY - 2); ctx.lineTo(2, headY - 2);
+        ctx.arc(0, 19, 6, Math.PI * 1.15, Math.PI * 1.85);
         ctx.stroke();
       }
 
-      ctx.strokeStyle = '#6c443a';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, headY + 19, 6, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-
+      ctx.restore();
       ctx.restore();
     }
 
     /**
-     * 6 ULTRA-SCARY PROCEDURAL DEMON ARCHETYPES:
-     * 1. clawed_ghoul
-     * 2. charcoal_wraith
-     * 3. decayed_mascot (original uncanny rabbit/jester mascot)
-     * 4. cellar_deadite
-     * 5. split_jaw
-     * 6. tall_one
+     * 6 ULTRA-SCARY PROCEDURAL DEMON ARCHETYPES
      */
     function drawDemon(cx, feetY, scale, type, time, heightClass) {
       const hMult = heightClass === 'tall' ? 1.24 : 1.0;
@@ -2132,20 +2528,17 @@
       ctx.translate(cx + jx * scale, feetY + jy * scale);
       ctx.scale(scale, scale * hMult);
 
-      // --- BODY & LIMBS ---
       if (type === 'decayed_mascot') {
-        // Tattered bloodstained vintage jacket + crooked red bow-tie
         ctx.fillStyle = '#181a18';
         ctx.fillRect(-22, -124, 15, 124);
         ctx.fillRect(7, -124, 15, 124);
 
-        ctx.fillStyle = '#1e3834'; // soiled vintage teal jacket
+        ctx.fillStyle = '#1e3834';
         ctx.beginPath();
         ctx.moveTo(-48, -258); ctx.lineTo(48, -258); ctx.lineTo(36, -118); ctx.lineTo(-36, -118);
         ctx.closePath();
         ctx.fill();
 
-        // Dirty bloodstained shirt front
         ctx.fillStyle = '#aba08a';
         ctx.beginPath();
         ctx.moveTo(-18, -256); ctx.lineTo(18, -256); ctx.lineTo(14, -122); ctx.lineTo(-14, -122);
@@ -2157,7 +2550,6 @@
         ctx.arc(8, -160, 7, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crooked red bow-tie
         ctx.save();
         ctx.translate(0, -252);
         ctx.rotate(-0.18);
@@ -2170,7 +2562,6 @@
         ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
 
-        // Arms
         ctx.strokeStyle = '#1b302d';
         ctx.lineWidth = 14;
         ctx.lineCap = 'round';
@@ -2179,7 +2570,6 @@
         ctx.moveTo(46, -246);  ctx.lineTo(64, -155);  ctx.lineTo(54, -95);
         ctx.stroke();
       } else {
-        // Gaunt dark skeletal/rotting body
         ctx.fillStyle = '#08070a';
         ctx.fillRect(-22, -126, 12, 126);
         ctx.fillRect(10, -126, 12, 126);
@@ -2190,7 +2580,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Ribbed skeletal tendons & clavicle ridges
         ctx.strokeStyle = type === 'charcoal_wraith' ? 'rgba(220, 218, 214, 0.45)' : 'rgba(175, 165, 152, 0.28)';
         ctx.lineWidth = 2.4;
         ctx.beginPath();
@@ -2201,7 +2590,6 @@
         }
         ctx.stroke();
 
-        // Reaching clawed arms (extra lunging for Clawed Ghoul & Tall One)
         const reachOut = (type === 'clawed_ghoul' || type === 'tall_one') ? 1.25 : 1.0;
         const armJitter = Math.sin(tick * 13) * 5;
         ctx.strokeStyle = type === 'clawed_ghoul' ? '#2c5458' : (type === 'charcoal_wraith' ? '#b8b4ac' : '#0c0a0f');
@@ -2212,7 +2600,6 @@
         ctx.moveTo(46, -248);  ctx.lineTo((72 - armJitter) * reachOut, -172);  ctx.lineTo(60 * reachOut, -92);
         ctx.stroke();
 
-        // Long razor claws
         ctx.strokeStyle = type === 'clawed_ghoul' ? '#8c7258' : '#c4bcb0';
         ctx.lineWidth = 2.4;
         [-60 * reachOut, 60 * reachOut].forEach((ax) => {
@@ -2225,7 +2612,6 @@
         });
       }
 
-      // --- HEAD GROUP ---
       ctx.save();
       ctx.translate(0, -306);
 
@@ -2236,9 +2622,7 @@
         ctx.rotate(0.55 + Math.sin(tick * 17) * 0.08);
       }
 
-      // Archetype-specific head & facial horror
       if (type === 'clawed_ghoul') {
-        // Wild jagged spiky dark hair
         ctx.fillStyle = '#0c1820';
         ctx.beginPath();
         ctx.moveTo(-34, -14);
@@ -2248,7 +2632,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Cracked bruised pale-teal skin
         const grad = ctx.createRadialGradient(0, -4, 6, 0, 4, 44);
         grad.addColorStop(0, '#72a8a4');
         grad.addColorStop(0.75, '#3b6466');
@@ -2258,7 +2641,6 @@
         ctx.ellipse(0, 2, 34, 40, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Skin cracks
         ctx.strokeStyle = '#3a1414';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -2266,7 +2648,6 @@
         ctx.moveTo(20, -22);  ctx.lineTo(14, -10);
         ctx.stroke();
 
-        // Wide bulging bloodshot amber-orange eyes with tiny pinprick pupils
         [[-14, -10, 12], [14, -10, 12]].forEach(([ex, ey, er]) => {
           ctx.fillStyle = '#e8dcc0';
           ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
@@ -2276,7 +2657,6 @@
           ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
         });
 
-        // Massive gaping fang-filled screaming mouth dripping dark blood
         ctx.fillStyle = '#180406';
         ctx.beginPath();
         ctx.ellipse(0, 22, 24, 18, 0, 0, Math.PI * 2);
@@ -2289,7 +2669,6 @@
         ctx.fillStyle = '#6c0a0e';
         ctx.fillRect(-4, 38, 4, 16);
       } else if (type === 'charcoal_wraith') {
-        // Stark bone-white & charcoal crosshatched gaunt skull-like face
         const grad = ctx.createRadialGradient(0, -6, 6, 0, 4, 45);
         grad.addColorStop(0, '#eae8e2');
         grad.addColorStop(0.7, '#9e9c98');
@@ -2301,14 +2680,12 @@
         ctx.closePath();
         ctx.fill();
 
-        // Charcoal crosshatching lines
         ctx.strokeStyle = 'rgba(20, 20, 22, 0.55)';
         ctx.lineWidth = 1.4;
         for (let i = -24; i <= 24; i += 6) {
           ctx.beginPath(); ctx.moveTo(i, -34); ctx.lineTo(i - 6, 36); ctx.stroke();
         }
 
-        // Huge drooping pitch-black abyssal eye sockets with cold white pinprick glints
         ctx.fillStyle = '#030305';
         ctx.beginPath();
         ctx.ellipse(-14, -8, 12, 15, 0.18, 0, Math.PI * 2);
@@ -2320,13 +2697,11 @@
         ctx.arc(15, -14, 2.0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Elongated hollow screaming oval mouth
         ctx.fillStyle = '#040305';
         ctx.beginPath();
         ctx.ellipse(0, 22, 12, 20, 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (type === 'decayed_mascot') {
-        // Original torn ragged drooping long vintage rabbit/jester ears
         ctx.fillStyle = '#242c2a';
         ctx.beginPath();
         ctx.ellipse(-24, -56, 11, 34, -0.35, 0, Math.PI * 2);
@@ -2338,7 +2713,6 @@
         ctx.ellipse(26, -50, 5, 20, 0.48, 0, Math.PI * 2);
         ctx.fill();
 
-        // Cracked soiled porcelain-skull muzzle
         const grad = ctx.createRadialGradient(0, 0, 6, 0, 4, 42);
         grad.addColorStop(0, '#d8d4c4');
         grad.addColorStop(0.72, '#8e968c');
@@ -2348,7 +2722,6 @@
         ctx.ellipse(0, 4, 34, 36, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Sunken dead black-teal eyes
         ctx.fillStyle = '#081416';
         ctx.beginPath();
         ctx.ellipse(-13, -8, 10, 12, 0, 0, Math.PI * 2);
@@ -2360,13 +2733,11 @@
         ctx.arc(13, -8, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Hollow black nose
         ctx.fillStyle = '#0a0a0c';
         ctx.beginPath();
         ctx.ellipse(0, 4, 6, 4.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Wide stitched bloody grin packed with crooked needle teeth
         ctx.fillStyle = '#240507';
         ctx.beginPath();
         ctx.moveTo(-28, 12); ctx.quadraticCurveTo(0, 38, 28, 12);
@@ -2377,13 +2748,11 @@
           ctx.beginPath(); ctx.moveTo(t - 2, 14); ctx.lineTo(t, 26); ctx.lineTo(t + 2, 14); ctx.fill();
         }
       } else if (type === 'cellar_deadite') {
-        // Wild tangled dark hair
         ctx.fillStyle = '#0e0b0a';
         ctx.beginPath();
         ctx.ellipse(0, -6, 42, 46, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Wrinkled/veined decaying face with bloody cracks
         const grad = ctx.createRadialGradient(0, 0, 6, 0, 4, 40);
         grad.addColorStop(0, '#b89484');
         grad.addColorStop(0.7, '#765046');
@@ -2393,7 +2762,6 @@
         ctx.ellipse(0, 2, 30, 37, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Veins & wrinkles
         ctx.strokeStyle = '#381010';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -2402,7 +2770,6 @@
         ctx.moveTo(24, 6);    ctx.lineTo(14, 14);
         ctx.stroke();
 
-        // Solid glowing milky-white eyes ringed in dark bruised flesh
         ctx.fillStyle = '#1e0b0c';
         ctx.beginPath();
         ctx.ellipse(-12, -8, 10, 8, 0, 0, Math.PI * 2);
@@ -2417,7 +2784,6 @@
         ctx.fill();
         ctx.shadowBlur = 0;
 
-        // Snarling crimson-stained double-row jagged teeth
         ctx.fillStyle = '#360406';
         ctx.fillRect(-18, 12, 36, 18);
         ctx.fillStyle = '#e8dcc8';
@@ -2426,7 +2792,6 @@
           ctx.fillRect(t - 1.8, 22, 3.6, 8);
         }
       } else if (type === 'split_jaw') {
-        // Pale gaunt skull + unhinged torn jaw hanging down onto chest
         const grad = ctx.createRadialGradient(0, -10, 6, 0, 20, 64);
         grad.addColorStop(0, '#e2dbd0');
         grad.addColorStop(1, '#4a3d38');
@@ -2435,7 +2800,6 @@
         ctx.ellipse(0, 22, 29, 64, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Asymmetrical staring bloodshot eyes
         [[-13, -12, 9], [13, -8, 12]].forEach(([ex, ey, er]) => {
           ctx.fillStyle = '#e8c4be';
           ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
@@ -2443,7 +2807,6 @@
           ctx.beginPath(); ctx.arc(ex, ey, 2.8, 0, Math.PI * 2); ctx.fill();
         });
 
-        // Massive black void mouth + needle teeth
         ctx.fillStyle = '#040102';
         ctx.beginPath();
         ctx.ellipse(0, 36, 21, 44, 0, 0, Math.PI * 2);
@@ -2454,7 +2817,6 @@
           ctx.beginPath(); ctx.moveTo(t - 2, 74); ctx.lineTo(t, 56); ctx.lineTo(t + 2, 74); ctx.fill();
         }
       } else {
-        // tall_one: pale hollow face with stretched ear-to-ear grin
         ctx.fillStyle = '#dad4c8';
         ctx.beginPath();
         ctx.ellipse(0, 4, 23, 52, 0, 0, Math.PI * 2);
@@ -2483,7 +2845,7 @@
     }
 
     /**
-     * FULL-SCREEN RGB-SPLIT STROBE JUMPSCARE matching the exact demon archetype.
+     * FULL-SCREEN RGB-SPLIT STROBE JUMPSCARE
      */
     function drawJumpscareFace(demonType, elapsed) {
       const zoom = 1.0 + Math.min(elapsed * 2.8, 0.78);
@@ -2501,20 +2863,20 @@
         ctx.scale(baseScale, baseScale);
 
         if (demonType === 'tall_one') ctx.rotate(0.45);
+        if (demonType === 'near_human') ctx.rotate(0.32);
 
-        // Base skull/face silhouette
         ctx.fillStyle = tint || (
           demonType === 'clawed_ghoul' ? '#5c8c8a' :
           demonType === 'charcoal_wraith' ? '#d8d6d0' :
           demonType === 'decayed_mascot' ? '#c8c4b2' :
-          demonType === 'cellar_deadite' ? '#9e7266' : '#d2c8ba'
+          demonType === 'cellar_deadite' ? '#9e7266' :
+          demonType === 'near_human' ? '#d8d0c4' : '#d2c8ba'
         );
         ctx.beginPath();
         ctx.ellipse(0, 4, 48, demonType === 'split_jaw' ? 76 : 62, 0, 0, Math.PI * 2);
         ctx.fill();
 
         if (!tint) {
-          // Eyes
           if (demonType === 'clawed_ghoul') {
             [[-20, -14, 17], [20, -14, 17]].forEach(([ex, ey, er]) => {
               ctx.fillStyle = '#efe2c6';
@@ -2548,7 +2910,6 @@
             ctx.fill();
           }
 
-          // Gaping Mouth & Teeth
           ctx.fillStyle = '#040102';
           ctx.beginPath();
           ctx.ellipse(0, 28, 30, demonType === 'split_jaw' ? 46 : 32, 0, 0, Math.PI * 2);
@@ -2572,15 +2933,22 @@
       renderLayer(0, null);
     }
 
-    function drawShotgun(time, recoil, reloadProgress, muzzleFlash) {
+    /**
+     * Sleek Double-Barrel Shotgun with Independent Left/Right Recoil & Break-Action Reload
+     */
+    function drawDoubleBarrelShotgun(time, recoilLeft, recoilRight, reloadProgress, muzzleFlash, flashSide) {
       const swayX = Math.sin(time * 1.8) * 5;
       const swayY = Math.cos(time * 2.4) * 3;
-      const reloadDip = reloadProgress > 0 ? Math.sin(reloadProgress * Math.PI) * 76 : 0;
-      const kickY = recoil * 50;
+
+      // Break-action dip & tilt during 1.30s reload
+      const breakAmt = reloadProgress > 0 ? Math.sin(reloadProgress * Math.PI) : 0;
+      const reloadDip = breakAmt * 88;
+      const reloadTilt = breakAmt * 0.28;
 
       const baseX = W * 0.5 + Math.min(W * 0.14, 72) + swayX;
-      const baseY = H + 16 + swayY + kickY + reloadDip;
+      const baseY = H + 20 + swayY + reloadDip;
 
+      // Barrel smoke
       smokeParticles.forEach((p) => {
         ctx.fillStyle = `rgba(185, 182, 178, ${p.a})`;
         ctx.beginPath();
@@ -2590,28 +2958,52 @@
 
       ctx.save();
       ctx.translate(baseX, baseY);
+      ctx.rotate(reloadTilt);
 
+      // Left Barrel
+      ctx.save();
+      ctx.translate(-12, recoilLeft * 44);
       ctx.fillStyle = '#090a0d';
       ctx.beginPath();
-      ctx.moveTo(-22, 0); ctx.lineTo(-14, -158); ctx.lineTo(14, -158); ctx.lineTo(26, 0);
+      ctx.moveTo(-12, 0); ctx.lineTo(-9, -158); ctx.lineTo(9, -158); ctx.lineTo(11, 0);
       ctx.closePath();
       ctx.fill();
-
-      ctx.strokeStyle = 'rgba(185, 180, 170, 0.18)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(185, 180, 170, 0.22)';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.moveTo(-13, -154); ctx.lineTo(-19, -12);
+      ctx.moveTo(-8, -154); ctx.lineTo(-10, -10);
       ctx.stroke();
+      ctx.restore();
 
-      ctx.fillStyle = '#b44238';
+      // Right Barrel
+      ctx.save();
+      ctx.translate(12, recoilRight * 44);
+      ctx.fillStyle = '#0c0d11';
       ctx.beginPath();
-      ctx.arc(0, -159, 3.2, 0, Math.PI * 2);
+      ctx.moveTo(-11, 0); ctx.lineTo(-9, -158); ctx.lineTo(9, -158); ctx.lineTo(12, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(185, 180, 170, 0.16)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(8, -154); ctx.lineTo(10, -10);
+      ctx.stroke();
+      ctx.restore();
+
+      // Center Rib & Brass Bead Sight
+      ctx.fillStyle = '#18191e';
+      ctx.fillRect(-3, -156, 6, 156);
+      ctx.fillStyle = '#c89e48';
+      ctx.beginPath();
+      ctx.arc(0, -158, 3.0, 0, Math.PI * 2);
       ctx.fill();
 
+      // Muzzle Flash on Fired Barrel
       if (muzzleFlash > 0.1) {
+        const fx = flashSide === 'left' ? -12 : 12;
         ctx.fillStyle = `rgba(255, 246, 215, ${muzzleFlash})`;
         ctx.beginPath();
-        ctx.arc(0, -168, 48 * muzzleFlash, 0, Math.PI * 2);
+        ctx.arc(fx, -168, 48 * muzzleFlash, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -2625,43 +3017,43 @@
 
     const hudEl = document.getElementById('hud');
     const hudSavedEl = document.getElementById('hud-saved');
-    const hudWaveEl = document.getElementById('hud-wave');
-    const hudWaveTotalEl = document.getElementById('hud-wave-total');
-    const triggerContainer = document.getElementById('trigger-container');
-    const shootBtn = document.getElementById('shoot-btn');
-    const shootLabel = document.getElementById('shoot-label');
-    const reloadFill = document.getElementById('reload-fill');
-    const titleScreen = document.getElementById('title-screen');
-    const endScreen = document.getElementById('end-screen');
-    const endTitleEl = document.getElementById('end-title');
-    const endCauseEl = document.getElementById('end-cause');
-    const endReasonEl = document.getElementById('end-reason');
-    const statSavedEl = document.getElementById('stat-saved');
-    const statKilledEl = document.getElementById('stat-killed');
-    const statMimicsEl = document.getElementById('stat-mimics');
-    const statReactionEl = document.getElementById('stat-reaction');
-    const recBestEl = document.getElementById('rec-best');
-    const recWinsEl = document.getElementById('rec-wins');
+    const hudSavedTargetEl = document.getElementById('hud-saved-target');
+    const hudActEl = document.getElementById('hud-act');
     const muteBtn = document.getElementById('mute-btn');
     const iconSoundOn = document.getElementById('icon-sound-on');
     const iconSoundOff = document.getElementById('icon-sound-off');
 
-    function loadRecords() {
-      try {
-        recBestEl.textContent = localStorage.getItem('deadbulb_best_saved') || '0';
-        recWinsEl.textContent = localStorage.getItem('deadbulb_wins') || '0';
-      } catch (_) {}
-    }
-    loadRecords();
+    const shellsHudEl = document.getElementById('shells-hud');
+    const shell1El = document.getElementById('shell-1');
+    const shell2El = document.getElementById('shell-2');
+    const reloadStatusEl = document.getElementById('reload-status');
+
+    const titleScreen = document.getElementById('title-screen');
+    const hcToggleEl = document.getElementById('hc-toggle');
+    const recEndlessEl = document.getElementById('rec-endless');
+    const recWinsEl = document.getElementById('rec-wins');
+
+    const endScreen = document.getElementById('end-screen');
+    const endModePillEl = document.getElementById('end-mode-pill');
+    const endTitleEl = document.getElementById('end-title');
+    const endCauseEl = document.getElementById('end-cause');
+    const endReasonEl = document.getElementById('end-reason');
+    const newBestBannerEl = document.getElementById('new-best-banner');
+    const statSavedLabelEl = document.getElementById('stat-saved-label');
+    const statSavedEl = document.getElementById('stat-saved');
+    const statSecondLabelEl = document.getElementById('stat-second-label');
+    const statSecondEl = document.getElementById('stat-second');
+    const statReactionEl = document.getElementById('stat-reaction');
+    const statKilledEl = document.getElementById('stat-killed');
 
     const state = {
-      mode: 'title',
-      deck: [],
-      waveIndex: 0,
+      screen: 'title',       // 'title' | 'playing' | 'between' | 'human_fail_freeze' | 'jumpscare_cut' | 'jumpscare' | 'gameover' | 'victory'
+      gameMode: 'endless',   // 'endless' | 'survive'
+      hardcore: false,
+
       savedCount: 0,
       demonsKilled: 0,
-      mimicsCaught: 0,
-      fastestReactionMs: null,
+      reactionTimes: [],
 
       wave: null,
       waveTime: 0,
@@ -2670,9 +3062,15 @@
       sputterTimer: 0,
       heartbeatTimer: 0,
 
+      // Double-Barrel Shotgun State
+      shells: 2,
+      fireCooldown: 0,
       reloadTimer: 0,
+      recoilLeft: 0,
+      recoilRight: 0,
       muzzleFlash: 0,
-      recoil: 0,
+      flashSide: 'left',
+
       killSplatter: 0,
       killSplatterPos: { x: 0, y: 0, scale: 1 },
       humanFailFlash: 0,
@@ -2683,33 +3081,91 @@
       demonVisibleOnScreen: false
     };
 
-    function updateHUD() {
-      hudSavedEl.textContent = String(state.savedCount).padStart(2, '0');
-      hudWaveEl.textContent = String(Math.min(state.waveIndex + 1, state.deck.length)).padStart(2, '0');
-      hudWaveTotalEl.textContent = String(state.deck.length);
+    function getEndlessBestKey(hc) {
+      return hc ? 'deadbulb_best_endless_hc' : 'deadbulb_best_endless_normal';
     }
 
-    function startNewRun() {
+    function refreshTitleRecords() {
+      try {
+        const bestEndless = Number(localStorage.getItem(getEndlessBestKey(state.hardcore)) || 0);
+        const wins = Number(localStorage.getItem('deadbulb_wins') || 0);
+        recEndlessEl.textContent = String(bestEndless);
+        recWinsEl.textContent = String(wins);
+      } catch (_) {}
+    }
+    refreshTitleRecords();
+
+    function toggleHardcore() {
+      state.hardcore = !state.hardcore;
+      hcToggleEl.classList.toggle('active', state.hardcore);
+      hcToggleEl.setAttribute('aria-checked', String(state.hardcore));
+      refreshTitleRecords();
+    }
+
+    hcToggleEl.addEventListener('click', toggleHardcore);
+    hcToggleEl.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        toggleHardcore();
+      }
+    });
+
+    function updateHUD() {
+      hudSavedEl.textContent = String(state.savedCount).padStart(2, '0');
+      hudSavedTargetEl.textContent = state.gameMode === 'survive' ? `/${TARGET_SAVED}` : '';
+
+      const act = getCurrentAct(state.savedCount);
+      if (act === 1) {
+        hudActEl.textContent = 'ACT I';
+        hudActEl.classList.remove('blackout');
+      } else if (act === 2) {
+        hudActEl.textContent = 'ACT II';
+        hudActEl.classList.remove('blackout');
+      } else if (act === 3) {
+        hudActEl.textContent = 'ACT III';
+        hudActEl.classList.remove('blackout');
+      } else {
+        hudActEl.textContent = 'BLACKOUT';
+        hudActEl.classList.add('blackout');
+      }
+
+      shell1El.classList.toggle('spent', state.shells < 2);
+      shell2El.classList.toggle('spent', state.shells < 1);
+      reloadStatusEl.textContent = state.reloadTimer > 0 ? 'RELOADING...' : '';
+    }
+
+    function startNewRun(mode) {
       audio.init();
       audio.stopDemonHorrorSurge(false);
 
-      state.deck = buildWaveDeck();
-      state.waveIndex = 0;
+      state.gameMode = mode;
       state.savedCount = 0;
       state.demonsKilled = 0;
-      state.mimicsCaught = 0;
-      state.fastestReactionMs = null;
+      state.reactionTimes = [];
+
+      state.shells = 2;
+      state.fireCooldown = 0;
       state.reloadTimer = 0;
+      state.recoilLeft = 0;
+      state.recoilRight = 0;
       state.muzzleFlash = 0;
-      state.recoil = 0;
       state.killSplatter = 0;
       state.humanFailFlash = 0;
       smokeParticles = [];
+      floorStains = [];
 
       titleScreen.classList.add('hidden');
       endScreen.classList.add('hidden');
-      hudEl.classList.add('visible');
-      triggerContainer.classList.add('visible');
+      muteBtn.classList.add('visible');
+
+      // Hardcore hides ALL HUD elements (counters, Act badge, and shell icons)
+      if (state.hardcore) {
+        hudEl.classList.remove('visible');
+        shellsHudEl.classList.remove('visible');
+      } else {
+        hudEl.classList.add('visible');
+        shellsHudEl.classList.add('visible');
+      }
 
       updateHUD();
       beginNextWave();
@@ -2719,54 +3175,75 @@
       audio.stopDemonHorrorSurge(false);
       state.demonVisibleOnScreen = false;
 
-      if (state.savedCount >= TARGET_SAVED) {
+      if (state.gameMode === 'survive' && state.savedCount >= TARGET_SAVED) {
         triggerEndScreen(true, 'DAWN BREAKS', 'You held the hallway until sunrise and rescued 20 survivors.');
         return;
       }
-      if (state.waveIndex >= state.deck.length) {
-        triggerEndScreen(false, 'TOO FEW SAVED', `Dawn broke with only ${state.savedCount} of ${TARGET_SAVED} survivors rescued.`);
-        return;
-      }
 
-      state.wave = state.deck[state.waveIndex];
+      state.wave = generateNextWave(state.savedCount, state.hardcore);
       state.waveTime = 0;
       state.lightOn = false;
       state.lightLevel = 0;
       state.sputterTimer = 0;
       state.heartbeatTimer = 0.35;
-      state.mode = 'playing';
+      state.screen = 'playing';
 
       audio.setBulbHum(0, false);
       updateHUD();
     }
 
     function triggerEndScreen(isVictory, cause, reason) {
-      state.mode = isVictory ? 'victory' : 'gameover';
+      state.screen = isVictory ? 'victory' : 'gameover';
       audio.stopDemonHorrorSurge(false);
       audio.setBulbHum(0, false);
       hudEl.classList.remove('visible');
-      triggerContainer.classList.remove('visible');
+      shellsHudEl.classList.remove('visible');
+      muteBtn.classList.remove('visible');
+
+      const modeName = state.gameMode === 'endless' ? 'ENDLESS BLACKOUT' : 'SURVIVE (20 SAVES)';
+      endModePillEl.innerHTML = state.hardcore
+        ? `${modeName} &bull; <span class="hc-tag">HARDCORE</span>`
+        : modeName;
 
       endTitleEl.textContent = isVictory ? 'YOU SURVIVED' : 'GAME OVER';
       endTitleEl.className = 'end-title ' + (isVictory ? 'win' : 'fail');
       endCauseEl.textContent = cause;
       endReasonEl.textContent = reason;
 
-      statSavedEl.textContent = `${state.savedCount} / ${TARGET_SAVED}`;
+      const avgRx = state.reactionTimes.length > 0
+        ? Math.round(state.reactionTimes.reduce((a, b) => a + b, 0) / state.reactionTimes.length)
+        : null;
+      statReactionEl.textContent = avgRx !== null ? `${avgRx} ms` : '--';
       statKilledEl.textContent = String(state.demonsKilled);
-      statMimicsEl.textContent = String(state.mimicsCaught);
-      statReactionEl.textContent = state.fastestReactionMs !== null ? `${state.fastestReactionMs} ms` : '--';
 
+      let isNewBest = false;
       try {
-        const prevBest = Number(localStorage.getItem('deadbulb_best_saved') || 0);
-        if (state.savedCount > prevBest) localStorage.setItem('deadbulb_best_saved', String(state.savedCount));
-        if (isVictory) {
-          const wins = Number(localStorage.getItem('deadbulb_wins') || 0);
-          localStorage.setItem('deadbulb_wins', String(wins + 1));
+        if (state.gameMode === 'endless') {
+          const key = getEndlessBestKey(state.hardcore);
+          const prevBest = Number(localStorage.getItem(key) || 0);
+          if (state.savedCount > prevBest) {
+            localStorage.setItem(key, String(state.savedCount));
+            isNewBest = true;
+          }
+          const finalBest = Math.max(prevBest, state.savedCount);
+          statSavedLabelEl.textContent = 'Saved Streak';
+          statSavedEl.textContent = String(state.savedCount);
+          statSecondLabelEl.textContent = 'Best Streak';
+          statSecondEl.textContent = String(finalBest);
+        } else {
+          if (isVictory) {
+            const wins = Number(localStorage.getItem('deadbulb_wins') || 0) + 1;
+            localStorage.setItem('deadbulb_wins', String(wins));
+          }
+          statSavedLabelEl.textContent = 'Saved';
+          statSavedEl.textContent = `${state.savedCount} / ${TARGET_SAVED}`;
+          statSecondLabelEl.textContent = 'Survive Wins';
+          statSecondEl.textContent = String(localStorage.getItem('deadbulb_wins') || '0');
         }
-        loadRecords();
       } catch (_) {}
 
+      newBestBannerEl.classList.toggle('visible', isNewBest);
+      refreshTitleRecords();
       endScreen.classList.remove('hidden');
     }
 
@@ -2782,18 +3259,30 @@
     }
 
     function handleShoot() {
-      if (state.mode !== 'playing' || !state.wave) return;
-      if (state.reloadTimer > 0) return;
+      if (state.screen !== 'playing' || !state.wave) return;
+      if (state.reloadTimer > 0 || state.fireCooldown > 0 || state.shells <= 0) return;
 
       const target = getFrontActiveEntity();
 
-      state.reloadTimer = RELOAD_DURATION;
-      state.muzzleFlash = 1.0; // 110ms blinding white flash
-      state.recoil = 1.0;
-      audio.playShotgun();
-      audio.playPumpReload();
+      // Fire Shell 1 (left barrel) or Shell 2 (right barrel)
+      const firingFirstShell = state.shells === 2;
+      state.shells--;
+      state.muzzleFlash = 1.0; // Blinding 110ms white flash illuminating hallway
+      if (firingFirstShell) {
+        state.recoilLeft = 1.0;
+        state.flashSide = 'left';
+        state.fireCooldown = FOLLOWUP_COOLDOWN; // Snappy 0.20s follow-up
+      } else {
+        state.recoilRight = 1.0;
+        state.flashSide = 'right';
+        state.reloadTimer = BREAK_RELOAD_DURATION; // Tense 1.30s break-action reload
+        audio.playBreakActionReload();
+      }
 
-      const baseX = W * 0.5 + Math.min(W * 0.14, 72);
+      audio.playShotgun();
+      updateHUD();
+
+      const baseX = W * 0.5 + Math.min(W * 0.14, 72) + (firingFirstShell ? -12 : 12);
       for (let i = 0; i < 9; i++) {
         smokeParticles.push({
           x: baseX + rand(-14, 14),
@@ -2814,15 +3303,24 @@
       if (target.isDemon) {
         if (target.revealedAt !== null) {
           const rx = Math.round(performance.now() - target.revealedAt);
-          if (state.fastestReactionMs === null || rx < state.fastestReactionMs) state.fastestReactionMs = rx;
+          state.reactionTimes.push(rx);
         }
         target.alive = false;
         target.resolved = true;
         state.demonsKilled++;
-        if (target.isMimic && target.mimicSnapped) state.mimicsCaught++;
 
         state.killSplatter = 1.0;
         state.killSplatterPos = { x: m.cx + target.laneOffset * W * target.progress, y: figY - 175 * figScale, scale: figScale };
+
+        // Accumulate persistent scorch mark & faint splatter on hallway floor
+        floorStains.push({
+          p: Math.max(0.18, Math.min(0.94, target.progress)),
+          ox: target.laneOffset + rand(-0.04, 0.04),
+          rx: rand(18, 34),
+          rot: rand(-0.3, 0.3),
+          isBlood: Math.random() < 0.6
+        });
+        if (floorStains.length > 45) floorStains.shift();
 
         const anotherDemonVisible = state.wave.entities.some(
           (e) => e.alive && !e.resolved && state.waveTime >= e.spawnDelay && e.isDemon && (!e.isMimic || e.mimicSnapped) && state.lightOn
@@ -2836,18 +3334,25 @@
         audio.setBulbHum(0, false);
         audio.playHumanKilledDread();
         state.humanFailFlash = 1.0;
-        state.failCause = `YOU SHOT AN INNOCENT`;
+        state.failCause = 'YOU SHOT AN INNOCENT';
         state.failReason = `You fired on ${target.humanLabel.toLowerCase()}. Hold your fire until the bulb confirms a demon.`;
-        state.mode = 'human_fail_freeze';
-        state.stateTimer = 1.25;
+        state.screen = 'human_fail_freeze';
+        state.stateTimer = 1.15;
       }
     }
 
     /* =========================================================================
-       6. INPUT BINDINGS
+       6. INPUT BINDINGS (STRICTLY 1-BUTTON: TAP SCREEN, CLICK, OR SPACE)
        ========================================================================= */
-    document.getElementById('start-btn').addEventListener('click', startNewRun);
-    document.getElementById('restart-btn').addEventListener('click', startNewRun);
+    document.getElementById('btn-endless').addEventListener('click', () => startNewRun('endless'));
+    document.getElementById('btn-survive').addEventListener('click', () => startNewRun('survive'));
+    document.getElementById('retry-btn').addEventListener('click', () => startNewRun(state.gameMode));
+    document.getElementById('menu-btn').addEventListener('click', () => {
+      endScreen.classList.add('hidden');
+      titleScreen.classList.remove('hidden');
+      state.screen = 'title';
+      refreshTitleRecords();
+    });
 
     muteBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2856,23 +3361,18 @@
       iconSoundOff.style.display = audio.muted ? 'block' : 'none';
     });
 
-    shootBtn.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      handleShoot();
-    });
-
     canvas.addEventListener('pointerdown', (e) => {
-      if (state.mode !== 'playing') return;
-      if (e.clientY < 72) return;
+      if (state.screen !== 'playing') return;
       e.preventDefault();
       handleShoot();
     });
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' && !e.repeat) {
-        e.preventDefault();
-        if (state.mode === 'playing') handleShoot();
+        if (state.screen === 'playing') {
+          e.preventDefault();
+          handleShoot();
+        }
       }
     });
 
@@ -2883,7 +3383,7 @@
     let grainTick = 0;
 
     function update(dt, now) {
-      if (state.mode === 'playing' || state.mode === 'between') {
+      if (state.screen === 'playing' || state.screen === 'between') {
         audio.tickDistantAmbience(now);
       }
 
@@ -2905,52 +3405,53 @@
       }
 
       if (state.muzzleFlash > 0) state.muzzleFlash = Math.max(0, state.muzzleFlash - dt * 9.1);
-      if (state.recoil > 0) state.recoil = Math.max(0, state.recoil - dt * 5.2);
+      if (state.recoilLeft > 0) state.recoilLeft = Math.max(0, state.recoilLeft - dt * 5.6);
+      if (state.recoilRight > 0) state.recoilRight = Math.max(0, state.recoilRight - dt * 5.6);
       if (state.killSplatter > 0) state.killSplatter = Math.max(0, state.killSplatter - dt * 2.1);
       if (state.humanFailFlash > 0) state.humanFailFlash = Math.max(0, state.humanFailFlash - dt * 1.4);
 
-      if (state.reloadTimer > 0) {
-        state.reloadTimer = Math.max(0, state.reloadTimer - dt);
-        const pct = ((RELOAD_DURATION - state.reloadTimer) / RELOAD_DURATION) * 100;
-        reloadFill.style.width = `${pct}%`;
-        shootBtn.classList.add('reloading');
-        shootLabel.textContent = 'PUMPING';
-      } else {
-        reloadFill.style.width = '0%';
-        shootBtn.classList.remove('reloading');
-        shootLabel.textContent = 'SHOOT';
+      if (state.fireCooldown > 0) {
+        state.fireCooldown = Math.max(0, state.fireCooldown - dt);
       }
 
-      if (state.mode === 'between') {
+      if (state.reloadTimer > 0) {
+        state.reloadTimer = Math.max(0, state.reloadTimer - dt);
+        if (state.reloadTimer === 0) {
+          state.shells = 2;
+          updateHUD();
+        }
+      }
+
+      if (state.screen === 'between') {
         state.stateTimer -= dt;
         state.lightLevel = Math.max(0, state.lightLevel - dt * 7);
         if (state.stateTimer <= 0) beginNextWave();
         return;
       }
 
-      if (state.mode === 'human_fail_freeze') {
+      if (state.screen === 'human_fail_freeze') {
         state.stateTimer -= dt;
         if (state.stateTimer <= 0) triggerEndScreen(false, state.failCause, state.failReason);
         return;
       }
 
-      if (state.mode === 'jumpscare_cut') {
+      if (state.screen === 'jumpscare_cut') {
         state.stateTimer -= dt;
         if (state.stateTimer <= 0) {
-          state.mode = 'jumpscare';
+          state.screen = 'jumpscare';
           state.stateTimer = 0;
           audio.playJumpscareScream();
         }
         return;
       }
 
-      if (state.mode === 'jumpscare') {
+      if (state.screen === 'jumpscare') {
         state.stateTimer += dt;
         if (state.stateTimer >= 1.0) triggerEndScreen(false, state.failCause, state.failReason);
         return;
       }
 
-      if (state.mode !== 'playing' || !state.wave) return;
+      if (state.screen !== 'playing' || !state.wave) return;
 
       const wave = state.wave;
       state.waveTime += dt;
@@ -2962,6 +3463,7 @@
 
       let anyDemonRevealedNow = false;
       let maxDarkProgress = 0;
+      const graceWindow = state.hardcore ? HC_GRACE_WINDOW : NORMAL_GRACE_WINDOW;
 
       for (const e of wave.entities) {
         if (!e.alive || e.resolved) continue;
@@ -2969,6 +3471,13 @@
 
         e.elapsed += dt;
 
+        // Freezing Human triggers the instant the bulb flickers on
+        if (e.isFreezer && !e.freezeTriggered && state.lightOn) {
+          e.freezeTriggered = true;
+          e.freezeRemaining = e.freezeDur;
+        }
+
+        // Mimic snaps mid-light
         if (e.isMimic && !e.mimicSnapped && state.lightOn && state.waveTime >= wave.dimDur + e.mimicDelay) {
           e.mimicSnapped = true;
           state.sputterTimer = 0.08;
@@ -2983,22 +3492,39 @@
         const isVisiblyDemon = state.lightOn && e.isDemon && (!e.isMimic || e.mimicSnapped);
         if (isVisiblyDemon) anyDemonRevealedNow = true;
 
+        // Broken Movement Cadence: Freezing Humans & Dark-Sprinting Demons
         let speedMult = 1.0;
-        if (e.isLingering && state.waveTime > wave.dimDur + 0.35 && e.progress < 0.85) speedMult = 0.5;
-        if (e.isMimic && e.mimicSnapped) speedMult = 1.65;
+        let isFrozenNow = false;
+
+        if (e.freezeRemaining > 0) {
+          e.freezeRemaining = Math.max(0, e.freezeRemaining - dt);
+          speedMult = 0;
+          isFrozenNow = true;
+        } else if (e.isDarkSprinter && !state.lightOn) {
+          speedMult = 1.85;
+        } else if (e.isMimic && e.mimicSnapped) {
+          speedMult = 1.65;
+        }
 
         e.progress = Math.min(1, e.progress + (dt / e.totalDur) * speedMult);
         if (!state.lightOn && e.progress > maxDarkProgress) maxDarkProgress = e.progress;
 
-        e.stepTimer -= dt * (0.95 + speedMult * 0.35);
-        if (e.stepTimer <= 0) {
-          audio.playFootstep(e.progress, isVisiblyDemon ? 'demon_scrape' : e.stepStyle);
-          e.stepTimer = (e.stepStyle === 'child' ? 0.32 : 0.44) - e.progress * 0.1;
+        // Synced footsteps (pause completely when frozen, frantic when dark-sprinting)
+        if (!isFrozenNow) {
+          e.stepTimer -= dt * (0.95 + speedMult * 0.42);
+          if (e.stepTimer <= 0) {
+            const stepStyle = isVisiblyDemon
+              ? 'demon_scrape'
+              : (e.isDarkSprinter && !state.lightOn ? 'sprint' : e.stepStyle);
+            audio.playFootstep(e.progress, stepStyle);
+            e.stepTimer = (e.stepStyle === 'child' ? 0.32 : 0.44) - e.progress * 0.1;
+          }
         }
 
+        // Threshold resolution
         if (e.progress >= 1) {
           if (e.isDemon) {
-            if (wave.isLateFlash && e.postFlashGrace < GRACE_WINDOW) {
+            if ((wave.isLateFlash || state.hardcore) && e.postFlashGrace < graceWindow) {
               if (state.lightOn) {
                 state.lightOn = false;
                 audio.playBulbClick(false);
@@ -3010,9 +3536,13 @@
             audio.setBulbHum(0, false);
             state.lightOn = false;
             state.jumpscareType = e.demonType;
-            state.failCause = `${e.demonName} REACHED YOU`;
-            state.failReason = 'It crossed the frayed rug threshold before you could stop it.';
-            state.mode = 'jumpscare_cut';
+            state.failCause = state.reloadTimer > 0
+              ? `CAUGHT RELOADING BY ${e.demonName}`
+              : `${e.demonName} REACHED YOU`;
+            state.failReason = state.reloadTimer > 0
+              ? 'Both barrels were empty when it crossed the frayed rug.'
+              : 'It crossed the frayed rug threshold before you could stop it.';
+            state.screen = 'jumpscare_cut';
             state.stateTimer = 0.09;
             return;
           } else {
@@ -3020,7 +3550,7 @@
             state.savedCount++;
             audio.playHumanSaved();
             updateHUD();
-            if (state.savedCount >= TARGET_SAVED) {
+            if (state.gameMode === 'survive' && state.savedCount >= TARGET_SAVED) {
               beginNextWave();
               return;
             }
@@ -3055,69 +3585,81 @@
       }
       audio.setBulbHum(state.lightLevel, anyDemonRevealedNow);
 
+      // Wave Complete -> Auto-top-up 1 leftover shell to 2 with quiet click
       if (wave.entities.every((e) => e.resolved)) {
-        state.waveIndex++;
         state.lightOn = false;
         audio.playBulbClick(false);
         audio.setBulbHum(0, false);
-        state.mode = 'between';
-        state.stateTimer = rand(0.35, 0.65); // Crisp short dead-air gap
+
+        if (state.shells === 1 && state.reloadTimer === 0) {
+          state.shells = 2;
+          audio.playQuietTopUp();
+          updateHUD();
+        }
+
+        state.screen = 'between';
+        state.stateTimer = rand(0.35, 0.65);
       }
     }
 
     function render(time) {
-      if (state.mode === 'jumpscare_cut') {
+      if (state.screen === 'jumpscare_cut') {
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, W, H);
         return;
       }
-      if (state.mode === 'jumpscare') {
+      if (state.screen === 'jumpscare') {
         drawJumpscareFace(state.jumpscareType, state.stateTimer);
         return;
       }
 
       const m = getHallwayMetrics();
-      const effectiveLight = state.mode === 'title' ? 0.65 : Math.max(state.lightLevel, state.muzzleFlash);
+      const effectiveLight = state.screen === 'title' ? 0.65 : Math.max(state.lightLevel, state.muzzleFlash);
+      const act = getCurrentAct(state.savedCount);
+      const maxRecoil = Math.max(state.recoilLeft, state.recoilRight);
 
       ctx.save();
       const breathY = Math.sin(time * 1.5) * 2.2;
-      if (state.recoil > 0.05) {
-        ctx.translate((Math.random() - 0.5) * 16 * state.recoil, -12 * state.recoil + breathY);
+      if (maxRecoil > 0.05) {
+        ctx.translate((Math.random() - 0.5) * 16 * maxRecoil, -12 * maxRecoil + breathY);
       } else {
         ctx.translate(0, breathY);
       }
 
-      // 1. Hallway + 3 Perspective-Mapped Framed Wall Pictures
-      drawHallway(m, time, effectiveLight, state.demonVisibleOnScreen);
+      // 1. Hallway + Persistent Scorches + 3 Perspective-Mapped Framed Wall Photos
+      drawHallway(m, time, effectiveLight, state.demonVisibleOnScreen, act);
 
       // 2. Active Entities
-      if ((state.mode === 'playing' || state.mode === 'human_fail_freeze') && state.wave) {
+      if ((state.screen === 'playing' || state.screen === 'human_fail_freeze') && state.wave) {
         const active = state.wave.entities
           .filter((e) => e.alive && !e.resolved && state.waveTime >= e.spawnDelay)
           .sort((a, b) => a.progress - b.progress);
 
-        const isIlluminated = effectiveLight > 0.25 || state.mode === 'human_fail_freeze';
+        const isIlluminated = effectiveLight > 0.25 || state.screen === 'human_fail_freeze';
 
         for (const e of active) {
-          const bob = Math.abs(Math.sin(e.progress * Math.PI * 10)) * (4 + e.progress * 10);
+          const isFrozenNow = e.freezeRemaining > 0;
+          const bob = isFrozenNow ? 0 : Math.abs(Math.sin(e.progress * Math.PI * 10)) * (4 + e.progress * 10);
           const figX = m.cx + e.laneOffset * W * e.progress;
           const figY = m.doorBot + (m.floorThresholdY - m.doorBot) * e.progress - bob;
           const figScale = 0.28 + e.progress * 0.90;
 
           if (!isIlluminated) {
             drawNeutralSilhouette(figX, figY, figScale, e.heightClass);
+          } else if (e.isNearHuman) {
+            drawHumanOrNearHuman(figX, figY, figScale, e.humanType, e.nearHumanTell, false, time);
           } else {
             const showDemon = e.isDemon && (!e.isMimic || e.mimicSnapped);
             if (showDemon) {
               drawDemon(figX, figY, figScale, e.demonType, time, e.heightClass);
             } else {
-              drawHuman(figX, figY, figScale, e.humanType);
+              drawHumanOrNearHuman(figX, figY, figScale, e.humanType, null, isFrozenNow, time);
             }
           }
         }
       }
 
-      // 3. Kill Splatter
+      // 3. Kill Splatter Burst
       if (state.killSplatter > 0) {
         const sp = state.killSplatterPos;
         ctx.fillStyle = `rgba(18, 3, 5, ${state.killSplatter * 0.88})`;
@@ -3137,7 +3679,7 @@
       }
 
       // 5. Dynamic Darkness & Overhead Spotlight Cone
-      const darkAlpha = state.mode === 'human_fail_freeze' ? 0.2 : 0.87 - effectiveLight * 0.77;
+      const darkAlpha = state.screen === 'human_fail_freeze' ? 0.2 : 0.87 - effectiveLight * 0.77;
       if (darkAlpha > 0.02) {
         const spotGrad = ctx.createRadialGradient(
           m.cx, m.bulbY + 25, 18,
@@ -3176,10 +3718,10 @@
         }
       }
 
-      // 8. Shotgun Barrel Silhouette & Smoke
-      const reloadProg = state.reloadTimer > 0 ? 1 - (state.reloadTimer / RELOAD_DURATION) : 0;
-      if (state.mode === 'playing' || state.mode === 'between' || state.mode === 'human_fail_freeze') {
-        drawShotgun(time, state.recoil, reloadProg, state.muzzleFlash);
+      // 8. Double-Barrel Shotgun Silhouette & Break-Action Reload
+      const reloadProg = state.reloadTimer > 0 ? 1 - (state.reloadTimer / BREAK_RELOAD_DURATION) : 0;
+      if (state.screen === 'playing' || state.screen === 'between' || state.screen === 'human_fail_freeze') {
+        drawDoubleBarrelShotgun(time, state.recoilLeft, state.recoilRight, reloadProg, state.muzzleFlash, state.flashSide);
       }
 
       ctx.restore();
