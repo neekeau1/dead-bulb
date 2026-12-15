@@ -1,0 +1,3212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DEAD BULB</title>
+  <style>
+    /* =========================================================================
+       MOBILE-FIRST HORROR RESET & LOCKED FULL-BLEED VIEWPORT
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020305;
+      color: #d6d2c8;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #020305;
+    }
+
+    canvas#game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    /* =========================================================================
+       MINIMAL TOP-CORNER HUD
+       ========================================================================= */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: max(12px, env(safe-area-inset-top)) 14px 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #hud.visible {
+      opacity: 1;
+    }
+
+    .hud-box {
+      background: rgba(4, 5, 8, 0.74);
+      border: 1px solid rgba(185, 178, 165, 0.18);
+      padding: 6px 10px;
+      border-radius: 5px;
+      backdrop-filter: blur(2px);
+      font-size: clamp(11px, 3vw, 13.5px);
+      letter-spacing: 0.12em;
+      color: #b8b2a5;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
+    }
+
+    .hud-box span.val {
+      color: #f0eadc;
+      font-weight: 700;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    #mute-btn {
+      background: rgba(4, 5, 8, 0.8);
+      border: 1px solid rgba(185, 178, 165, 0.24);
+      color: #d6d2c8;
+      width: 34px;
+      height: 34px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s ease;
+    }
+
+    #mute-btn:active {
+      transform: scale(0.92);
+    }
+
+    #mute-btn svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+    }
+
+    /* =========================================================================
+       ERGONOMIC BOTTOM TRIGGER BAR
+       ========================================================================= */
+    #trigger-container {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 16px max(16px, env(safe-area-inset-bottom)) 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #trigger-container.visible {
+      opacity: 1;
+    }
+
+    #shoot-btn {
+      pointer-events: auto;
+      position: relative;
+      width: min(88vw, 340px);
+      height: 58px;
+      background: linear-gradient(180deg, rgba(56, 12, 12, 0.8) 0%, rgba(22, 6, 6, 0.92) 100%);
+      border: 1px solid rgba(206, 58, 48, 0.5);
+      border-radius: 8px;
+      color: #ecd8d4;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 140, 120, 0.14);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.05s ease, border-color 0.12s ease;
+    }
+
+    #shoot-btn:active:not(.reloading) {
+      transform: scale(0.97);
+      background: linear-gradient(180deg, rgba(94, 20, 18, 0.94) 0%, rgba(38, 9, 9, 0.98) 100%);
+      border-color: rgba(248, 96, 80, 0.86);
+    }
+
+    #shoot-btn.reloading {
+      border-color: rgba(125, 120, 114, 0.28);
+      color: rgba(180, 175, 168, 0.52);
+      background: linear-gradient(180deg, rgba(20, 20, 22, 0.84) 0%, rgba(10, 10, 12, 0.92) 100%);
+    }
+
+    #reload-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(202, 52, 44, 0.28);
+      pointer-events: none;
+    }
+
+    #shoot-label {
+      position: relative;
+      z-index: 2;
+    }
+
+    .desktop-hint {
+      margin-top: 6px;
+      font-size: 10.5px;
+      letter-spacing: 0.15em;
+      color: rgba(175, 170, 160, 0.38);
+      text-transform: uppercase;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .desktop-hint {
+        display: none;
+      }
+    }
+
+    /* =========================================================================
+       OVERLAY SCREENS (TITLE, GAME OVER, VICTORY)
+       ========================================================================= */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 36%, rgba(15, 17, 24, 0.86) 0%, rgba(2, 3, 5, 0.97) 76%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      z-index: 30;
+      text-align: center;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .title-glow {
+      font-size: clamp(38px, 11.5vw, 66px);
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      color: #ece6d8;
+      text-shadow: 0 0 24px rgba(235, 196, 120, 0.3), 0 4px 18px rgba(0, 0, 0, 0.95);
+      margin-bottom: 6px;
+      animation: bulbTitleFlicker 4.8s infinite;
+    }
+
+    @keyframes bulbTitleFlicker {
+      0%, 18%, 20%, 61%, 63%, 100% { opacity: 1; }
+      19%, 62% { opacity: 0.25; }
+    }
+
+    .subtitle {
+      font-size: clamp(10.5px, 2.8vw, 13px);
+      letter-spacing: 0.26em;
+      color: #b44a40;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .headphones-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border: 1px solid rgba(215, 188, 128, 0.32);
+      border-radius: 999px;
+      background: rgba(24, 20, 14, 0.65);
+      color: #dfd0a8;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .rules-card {
+      width: min(92vw, 390px);
+      background: rgba(7, 9, 13, 0.85);
+      border: 1px solid rgba(190, 184, 172, 0.16);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .rules-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: clamp(11px, 3vw, 13px);
+      line-height: 1.45;
+      letter-spacing: 0.1em;
+      color: #cbc4b6;
+      text-transform: uppercase;
+    }
+
+    .rules-lines strong {
+      color: #f2ece0;
+    }
+
+    .rules-lines .warn {
+      color: #d4584c;
+      font-weight: 700;
+    }
+
+    .record-bar {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: #8f897d;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .record-bar span {
+      color: #dfd5c0;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      width: min(88vw, 340px);
+      padding: 16px 20px;
+      background: linear-gradient(180deg, #681a15 0%, #310c09 100%);
+      border: 1px solid rgba(226, 92, 76, 0.58);
+      border-radius: 8px;
+      color: #f4ece8;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.88);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* End Screen */
+    .end-title {
+      font-size: clamp(26px, 8vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .end-title.fail {
+      color: #d44236;
+      text-shadow: 0 0 24px rgba(210, 38, 28, 0.45);
+    }
+
+    .end-title.win {
+      color: #ebd6a4;
+      text-shadow: 0 0 24px rgba(235, 200, 120, 0.35);
+    }
+
+    .end-cause {
+      font-size: clamp(13px, 3.6vw, 16px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f0e8dc;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .end-reason {
+      font-size: clamp(11.5px, 3.1vw, 13.5px);
+      color: #aba598;
+      max-width: 360px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .stats-grid {
+      width: min(90vw, 360px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 22px;
+    }
+
+    .stat-item {
+      background: rgba(9, 11, 15, 0.86);
+      border: 1px solid rgba(185, 180, 170, 0.15);
+      border-radius: 6px;
+      padding: 10px 8px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: #8c877c;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: #eee8db;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Minimal Top-Corner HUD -->
+    <div id="hud">
+      <div class="hud-box">SAFE <span class="val" id="hud-saved">00</span>/20</div>
+      <div class="hud-right">
+        <div class="hud-box">WAVE <span class="val" id="hud-wave">01</span>/<span id="hud-wave-total">28</span></div>
+        <button id="mute-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Ergonomic Bottom Trigger Bar -->
+    <div id="trigger-container">
+      <button id="shoot-btn" type="button">
+        <div id="reload-fill"></div>
+        <span id="shoot-label">SHOOT</span>
+      </button>
+      <div class="desktop-hint">SPACEBAR OR CLICK ANYWHERE TO FIRE</div>
+    </div>
+
+    <!-- Title Screen -->
+    <div id="title-screen" class="overlay">
+      <div class="title-glow">DEAD BULB</div>
+      <div class="subtitle">By Nikolai</div>
+      <div class="headphones-badge">
+        <span>&#127911;</span> USE HEADPHONES
+      </div>
+      <div class="rules-card">
+        <div class="rules-lines">
+          <div><strong>WAIT FOR THE LIGHT.</strong> LET 20 HUMANS PASS.</div>
+          <div><span class="warn">SHOOT EVERY DEMON</span> BEFORE THE RUG.</div>
+          <div>WATCH FOR <strong>MIMICS &amp; PAIRS</strong>.</div>
+        </div>
+      </div>
+      <div class="record-bar">BEST SAFE: <span id="rec-best">0</span> &nbsp;|&nbsp; WINS: <span id="rec-wins">0</span></div>
+      <button id="start-btn" class="primary-btn" type="button">TAP TO START</button>
+    </div>
+
+    <!-- Game Over / Victory Screen -->
+    <div id="end-screen" class="overlay hidden">
+      <div id="end-title" class="end-title fail">GAME OVER</div>
+      <div id="end-cause" class="end-cause">YOU SHOT AN INNOCENT</div>
+      <div id="end-reason" class="end-reason">Hold your fire until the bulb confirms a demon.</div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-label">Safe</div>
+          <div class="stat-value" id="stat-saved">0 / 20</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Demons Killed</div>
+          <div class="stat-value" id="stat-killed">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Mimics Caught</div>
+          <div class="stat-value" id="stat-mimics">0</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Best Reaction</div>
+          <div class="stat-value" id="stat-reaction">--</div>
+        </div>
+      </div>
+      <button id="restart-btn" class="primary-btn" type="button">RETRY</button>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    /* =========================================================================
+       1. GITHUB PAGES WALL PHOTO AUTO-LOADER (NO UPLOAD UI)
+          Automatically checks ./cat, ./photo1, ./photo2 (.png/.jpg/.jpeg/.webp).
+          Falls back cleanly to procedural framed art if files are not present.
+       ========================================================================= */
+    const wallPhotos = {
+      cat:    { img: null, loaded: false, base: './cat' },
+      photo1: { img: null, loaded: false, base: './photo1' },
+      photo2: { img: null, loaded: false, base: './photo2' }
+    };
+
+    function loadImageSrc(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    async function initWallPhotos() {
+      const exts = ['.png', '.jpg', '.jpeg', '.webp'];
+      for (const slot of ['cat', 'photo1', 'photo2']) {
+        const entry = wallPhotos[slot];
+        for (const ext of exts) {
+          try {
+            entry.img = await loadImageSrc(entry.base + ext);
+            entry.loaded = true;
+            break;
+          } catch (_) {
+            // Try next extension
+          }
+        }
+      }
+    }
+    initWallPhotos();
+
+    /* =========================================================================
+       2. LAYERED WEB AUDIO API HORROR SOUND ENGINE (100% SYNTHESIZED)
+          - Procedural ConvolverNode Corridor Reverb
+          - 3-Formant Infant Vocal Tract Synthesizer (Baby Crying & Screaming)
+          - 3-Formant Distant Screams, Floorboard Creaks, Knocks, Whispers
+          - 60Hz/120Hz Bulb Hum, Sputter Crackle, Relay Click
+          - Dynamic Demon Terror Surge -> Instant Ear-Ringing Silence on Kill
+          - Punchy Shotgun Blast + 0.58s Metallic Pump-Rack Reload
+       ========================================================================= */
+    class HorrorAudio {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.reverbNode = null;
+        this.noiseBuffer = null;
+        this.muted = false;
+
+        this.bulbHumGain = null;
+        this.bulbHumFilter = null;
+
+        this.demonSurgeActive = false;
+        this.demonSurgeNodes = null;
+        this.demonSurgeGain = null;
+
+        this.nextDistantSoundTime = 0;
+      }
+
+      init() {
+        if (this.ctx) {
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          return;
+        }
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = this.muted ? 0 : 0.92;
+        this.masterGain.connect(this.ctx.destination);
+
+        // Pre-generate 2.5s white noise buffer
+        const bufSize = Math.floor(this.ctx.sampleRate * 2.5);
+        this.noiseBuffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = this.noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+        // Synthesize dark corridor impulse response for ConvolverNode
+        this.reverbNode = this.ctx.createConvolver();
+        this.reverbNode.buffer = this.createCorridorImpulse(2.3, 3.1);
+        const reverbGain = this.ctx.createGain();
+        reverbGain.gain.value = 0.65;
+        this.reverbNode.connect(reverbGain);
+        reverbGain.connect(this.masterGain);
+
+        this.startAmbientDrone();
+        this.setupBulbHum();
+        this.nextDistantSoundTime = performance.now() + 3400;
+      }
+
+      createCorridorImpulse(duration, decay) {
+        const rate = this.ctx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = this.ctx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const channel = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            channel[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
+          }
+        }
+        return impulse;
+      }
+
+      setMuted(m) {
+        this.muted = m;
+        if (this.masterGain && this.ctx) {
+          this.masterGain.gain.setTargetAtTime(m ? 0 : 0.92, this.ctx.currentTime, 0.03);
+        }
+      }
+
+      startAmbientDrone() {
+        const now = this.ctx.currentTime;
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 90;
+        const g = this.ctx.createGain();
+        g.gain.value = 0.14;
+        lp.connect(g);
+        g.connect(this.masterGain);
+
+        [38.5, 41.2, 54.0].forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = idx === 1 ? 'triangle' : 'sine';
+          osc.frequency.value = f;
+          osc.connect(lp);
+          osc.start(now);
+        });
+
+        // Cold wind through ajar front door
+        const wind = this.ctx.createBufferSource();
+        wind.buffer = this.noiseBuffer;
+        wind.loop = true;
+        const wf = this.ctx.createBiquadFilter();
+        wf.type = 'bandpass';
+        wf.frequency.value = 320;
+        wf.Q.value = 5.5;
+        const lfo = this.ctx.createOscillator();
+        lfo.frequency.value = 0.14;
+        const lfoG = this.ctx.createGain();
+        lfoG.gain.value = 130;
+        lfo.connect(lfoG);
+        lfoG.connect(wf.frequency);
+
+        const wg = this.ctx.createGain();
+        wg.gain.value = 0.036;
+        wind.connect(wf);
+        wf.connect(wg);
+        wg.connect(this.masterGain);
+        wind.start(now);
+        lfo.start(now);
+      }
+
+      setupBulbHum() {
+        const now = this.ctx.currentTime;
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc1.frequency.value = 60;
+        osc2.type = 'square';
+        osc2.frequency.value = 120;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 260;
+        filter.Q.value = 2.4;
+
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0;
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        this.bulbHumFilter = filter;
+        this.bulbHumGain = gain;
+      }
+
+      setBulbHum(level, frantic = false) {
+        if (!this.bulbHumGain || !this.ctx) return;
+        const target = level * (frantic ? 0.15 : 0.065);
+        this.bulbHumGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+        this.bulbHumFilter.frequency.setTargetAtTime(frantic ? 740 : 260, this.ctx.currentTime, 0.025);
+      }
+
+      createSpatialCorridorBus(panVal, dryLevel = 0.30, wetLevel = 0.88) {
+        const input = this.ctx.createGain();
+        const dry = this.ctx.createGain();
+        dry.gain.value = dryLevel;
+        const wet = this.ctx.createGain();
+        wet.gain.value = wetLevel;
+
+        let out = this.masterGain;
+        if (typeof this.ctx.createStereoPanner === 'function') {
+          const panner = this.ctx.createStereoPanner();
+          panner.pan.value = panVal;
+          panner.connect(this.masterGain);
+          out = panner;
+        }
+
+        input.connect(dry);
+        dry.connect(out);
+        input.connect(wet);
+        wet.connect(this.reverbNode);
+        return input;
+      }
+
+      tickDistantAmbience(nowMs) {
+        if (!this.ctx || this.muted || nowMs < this.nextDistantSoundTime) return;
+        this.nextDistantSoundTime = nowMs + rand(5500, 12000);
+
+        const pan = rand(-0.88, 0.88);
+        const r = Math.random();
+        if (r < 0.42) {
+          this.playRealisticBabyCry(pan);
+        } else if (r < 0.72) {
+          this.playRealisticDistantScream(pan);
+        } else if (r < 0.86) {
+          this.playFloorboardCreak(pan);
+        } else {
+          this.playDistantKnockOrWhisper(pan);
+        }
+      }
+
+      /**
+       * 3-Formant Infant Vocal Tract Synthesizer (420Hz-680Hz contour,
+       * cry fry/tremolo, ragged inhales/gasps between wails).
+       */
+      playRealisticBabyCry(pan) {
+        if (!this.ctx) return;
+        const bus = this.createSpatialCorridorBus(pan, 0.28, 0.92);
+        const now = this.ctx.currentTime;
+
+        const bursts = [
+          { t: 0.0,  dur: 0.68, peakF0: 610 },
+          { t: 0.98, dur: 0.88, peakF0: 680 },
+          { t: 2.18, dur: 0.60, peakF0: 550 }
+        ];
+
+        bursts.forEach((b, idx) => {
+          const t0 = now + b.t;
+
+          const glottal = this.ctx.createOscillator();
+          glottal.type = 'sawtooth';
+          glottal.frequency.setValueAtTime(420 + idx * 18, t0);
+          glottal.frequency.linearRampToValueAtTime(b.peakF0, t0 + b.dur * 0.26);
+          glottal.frequency.linearRampToValueAtTime(b.peakF0 * 0.92, t0 + b.dur * 0.62);
+          glottal.frequency.exponentialRampToValueAtTime(370, t0 + b.dur);
+
+          const fry = this.ctx.createOscillator();
+          fry.type = 'sawtooth';
+          fry.frequency.setValueAtTime(210, t0);
+          fry.frequency.linearRampToValueAtTime(b.peakF0 * 0.5, t0 + b.dur * 0.26);
+          const fryGain = this.ctx.createGain();
+          fryGain.gain.value = 0.26;
+
+          const vib = this.ctx.createOscillator();
+          vib.frequency.value = 6.2;
+          const vibDepth = this.ctx.createGain();
+          vibDepth.gain.value = 24;
+          vib.connect(vibDepth);
+          vibDepth.connect(glottal.frequency);
+
+          const breath = this.ctx.createBufferSource();
+          breath.buffer = this.noiseBuffer;
+          const breathGain = this.ctx.createGain();
+          breathGain.gain.value = 0.16;
+
+          const sourceMix = this.ctx.createGain();
+          glottal.connect(sourceMix);
+          fry.connect(fryGain);
+          fryGain.connect(sourceMix);
+          breath.connect(breathGain);
+          breathGain.connect(sourceMix);
+
+          const formants = [
+            { freq: 1020 + idx * 50, Q: 5.5, gain: 0.85 },
+            { freq: 2500 + idx * 80, Q: 7.0, gain: 0.65 },
+            { freq: 3860,            Q: 8.5, gain: 0.35 }
+          ];
+
+          const burstEnv = this.ctx.createGain();
+          burstEnv.gain.setValueAtTime(0.0001, t0);
+          burstEnv.gain.linearRampToValueAtTime(0.11, t0 + 0.08);
+          burstEnv.gain.setValueAtTime(0.10, t0 + b.dur * 0.65);
+          burstEnv.gain.exponentialRampToValueAtTime(0.0008, t0 + b.dur);
+
+          formants.forEach((fm) => {
+            const bp = this.ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(fm.freq, t0);
+            bp.frequency.linearRampToValueAtTime(fm.freq * 1.06, t0 + b.dur * 0.3);
+            bp.Q.value = fm.Q;
+
+            const fg = this.ctx.createGain();
+            fg.gain.value = fm.gain;
+            sourceMix.connect(bp);
+            bp.connect(fg);
+            fg.connect(burstEnv);
+          });
+
+          burstEnv.connect(bus);
+
+          glottal.start(t0);
+          fry.start(t0);
+          vib.start(t0);
+          breath.start(t0);
+
+          glottal.stop(t0 + b.dur + 0.04);
+          fry.stop(t0 + b.dur + 0.04);
+          vib.stop(t0 + b.dur + 0.04);
+          breath.stop(t0 + b.dur + 0.04);
+
+          // Ragged gasping inhale between wails
+          if (idx < bursts.length - 1) {
+            const gaspTime = t0 + b.dur + 0.05;
+            const gasp = this.ctx.createBufferSource();
+            gasp.buffer = this.noiseBuffer;
+            const gBp = this.ctx.createBiquadFilter();
+            gBp.type = 'bandpass';
+            gBp.frequency.setValueAtTime(1600, gaspTime);
+            gBp.frequency.linearRampToValueAtTime(2400, gaspTime + 0.2);
+            gBp.Q.value = 5.0;
+
+            const gEnv = this.ctx.createGain();
+            gEnv.gain.setValueAtTime(0.0001, gaspTime);
+            gEnv.gain.linearRampToValueAtTime(0.05, gaspTime + 0.12);
+            gEnv.gain.exponentialRampToValueAtTime(0.0008, gaspTime + 0.24);
+
+            gasp.connect(gBp);
+            gBp.connect(gEnv);
+            gEnv.connect(bus);
+            gasp.start(gaspTime);
+            gasp.stop(gaspTime + 0.26);
+          }
+        });
+      }
+
+      playRealisticDistantScream(pan) {
+        if (!this.ctx) return;
+        const bus = this.createSpatialCorridorBus(pan, 0.26, 0.95);
+        const now = this.ctx.currentTime;
+        const dur = 1.45;
+
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.linearRampToValueAtTime(860, now + 0.24);
+        osc.frequency.exponentialRampToValueAtTime(340, now + dur);
+
+        const breath = this.ctx.createBufferSource();
+        breath.buffer = this.noiseBuffer;
+        const bGain = this.ctx.createGain();
+        bGain.gain.value = 0.24;
+
+        const mix = this.ctx.createGain();
+        osc.connect(mix);
+        breath.connect(bGain);
+        bGain.connect(mix);
+
+        const env = this.ctx.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(0.11, now + 0.15);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        [
+          { f: 750,  Q: 4.5, g: 0.9 },
+          { f: 1750, Q: 6.0, g: 0.65 },
+          { f: 2800, Q: 7.5, g: 0.42 }
+        ].forEach((fm) => {
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = fm.f;
+          bp.Q.value = fm.Q;
+          const fg = this.ctx.createGain();
+          fg.gain.value = fm.g;
+          mix.connect(bp);
+          bp.connect(fg);
+          fg.connect(env);
+        });
+
+        env.connect(bus);
+        osc.start(now);
+        breath.start(now);
+        osc.stop(now + dur + 0.05);
+        breath.stop(now + dur + 0.05);
+      }
+
+      playFloorboardCreak(pan) {
+        if (!this.ctx) return;
+        const bus = this.createSpatialCorridorBus(pan, 0.35, 0.75);
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(115, now + 0.22);
+        osc.frequency.linearRampToValueAtTime(210, now + 0.45);
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 420;
+        bp.Q.value = 7;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.08, now + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.connect(bp);
+        bp.connect(g);
+        g.connect(bus);
+        osc.start(now);
+        osc.stop(now + 0.52);
+      }
+
+      playDistantKnockOrWhisper(pan) {
+        if (!this.ctx) return;
+        const bus = this.createSpatialCorridorBus(pan, 0.35, 0.85);
+        const now = this.ctx.currentTime;
+
+        if (Math.random() < 0.55) {
+          [0, 0.22, 0.45].forEach((t) => {
+            const osc = this.ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(145, now + t);
+            osc.frequency.exponentialRampToValueAtTime(48, now + t + 0.08);
+            const g = this.ctx.createGain();
+            g.gain.setValueAtTime(0.14, now + t);
+            g.gain.exponentialRampToValueAtTime(0.001, now + t + 0.1);
+            osc.connect(g);
+            g.connect(bus);
+            osc.start(now + t);
+            osc.stop(now + t + 0.12);
+          });
+        } else {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1450, now);
+          bp.frequency.linearRampToValueAtTime(2200, now + 0.6);
+          bp.Q.value = 8.0;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.075, now + 0.18);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(bus);
+          src.start(now);
+          src.stop(now + 0.9);
+        }
+      }
+
+      startDemonHorrorSurge() {
+        if (!this.ctx || this.demonSurgeActive) return;
+        this.demonSurgeActive = true;
+        const now = this.ctx.currentTime;
+
+        const master = this.ctx.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.linearRampToValueAtTime(0.38, now + 0.04);
+        master.gain.linearRampToValueAtTime(0.54, now + 1.0);
+        master.connect(this.masterGain);
+
+        const nodes = [];
+
+        [466.16, 659.25, 932.33].forEach((f, i) => {
+          const o = this.ctx.createOscillator();
+          o.type = i === 0 ? 'sawtooth' : 'square';
+          o.frequency.setValueAtTime(f, now);
+          o.frequency.linearRampToValueAtTime(f * 1.1, now + 1.1);
+
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1480;
+          bp.Q.value = 3.8;
+
+          const g = this.ctx.createGain();
+          g.gain.value = i === 0 ? 0.3 : 0.16;
+
+          o.connect(bp);
+          bp.connect(g);
+          g.connect(master);
+          o.start(now);
+          nodes.push(o);
+        });
+
+        const sub = this.ctx.createOscillator();
+        sub.type = 'sawtooth';
+        sub.frequency.setValueAtTime(42, now);
+        sub.frequency.linearRampToValueAtTime(58, now + 1.1);
+        const subLp = this.ctx.createBiquadFilter();
+        subLp.type = 'lowpass';
+        subLp.frequency.value = 130;
+        const subG = this.ctx.createGain();
+        subG.gain.value = 0.58;
+        sub.connect(subLp);
+        subLp.connect(subG);
+        subG.connect(master);
+        sub.start(now);
+        nodes.push(sub);
+
+        const rasp = this.ctx.createBufferSource();
+        rasp.buffer = this.noiseBuffer;
+        rasp.loop = true;
+        const rBp = this.ctx.createBiquadFilter();
+        rBp.type = 'bandpass';
+        rBp.frequency.value = 880;
+        rBp.Q.value = 4.5;
+        const rG = this.ctx.createGain();
+        rG.gain.value = 0.22;
+        rasp.connect(rBp);
+        rBp.connect(rG);
+        rG.connect(master);
+        rasp.start(now);
+        nodes.push(rasp);
+
+        this.demonSurgeGain = master;
+        this.demonSurgeNodes = nodes;
+      }
+
+      stopDemonHorrorSurge(withEarRing = false) {
+        if (!this.ctx || !this.demonSurgeActive) return;
+        this.demonSurgeActive = false;
+        const now = this.ctx.currentTime;
+
+        if (this.demonSurgeGain) {
+          this.demonSurgeGain.gain.cancelScheduledValues(now);
+          this.demonSurgeGain.gain.setTargetAtTime(0.0001, now, 0.015);
+        }
+        if (this.demonSurgeNodes) {
+          const old = this.demonSurgeNodes;
+          setTimeout(() => {
+            old.forEach((n) => { try { n.stop(); } catch (_) {} });
+          }, 90);
+        }
+        this.demonSurgeNodes = null;
+        this.demonSurgeGain = null;
+
+        if (withEarRing) this.playEarRing();
+      }
+
+      playEarRing() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = 4300;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.06, now);
+        g.gain.exponentialRampToValueAtTime(0.0004, now + 1.1);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 1.15);
+      }
+
+      playBulbClick(isOn) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = isOn ? 1800 : 1100;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.32, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+        src.connect(hp);
+        hp.connect(g);
+        g.connect(this.masterGain);
+        src.start(now);
+        src.stop(now + 0.05);
+      }
+
+      playFootstep(progress, style = 'normal') {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const vol = 0.06 + progress * 0.25;
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+
+        if (style === 'child') {
+          osc.frequency.setValueAtTime(175, now);
+          osc.frequency.exponentialRampToValueAtTime(74, now + 0.055);
+          gain.gain.setValueAtTime(vol * 0.72, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        } else {
+          osc.frequency.setValueAtTime(108 - progress * 30, now);
+          osc.frequency.exponentialRampToValueAtTime(34, now + 0.085);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        }
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.11);
+
+        if (style === 'elder') {
+          const tap = this.ctx.createOscillator();
+          tap.type = 'sine';
+          tap.frequency.setValueAtTime(690, now + 0.12);
+          tap.frequency.exponentialRampToValueAtTime(220, now + 0.16);
+          const tg = this.ctx.createGain();
+          tg.gain.setValueAtTime(vol * 0.42, now + 0.12);
+          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          tap.connect(tg);
+          tg.connect(this.masterGain);
+          tap.start(now + 0.12);
+          tap.stop(now + 0.18);
+        }
+
+        if (style === 'demon_scrape') {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1850 + Math.random() * 800;
+          bp.Q.value = 6.2;
+          const sg = this.ctx.createGain();
+          sg.gain.setValueAtTime(vol * 0.48, now);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          src.connect(bp);
+          bp.connect(sg);
+          sg.connect(this.masterGain);
+          src.start(now);
+          src.stop(now + 0.13);
+        }
+      }
+
+      playHeartbeat(intensity) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const thump = (offset, amp) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(64, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(26, now + offset + 0.12);
+          gain.gain.setValueAtTime(amp * intensity, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.15);
+        };
+        thump(0, 0.34);
+        thump(0.15, 0.22);
+      }
+
+      playMimicSting() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const rip = this.ctx.createBufferSource();
+        rip.buffer = this.noiseBuffer;
+        const rBp = this.ctx.createBiquadFilter();
+        rBp.type = 'bandpass';
+        rBp.frequency.setValueAtTime(900, now);
+        rBp.frequency.exponentialRampToValueAtTime(2600, now + 0.16);
+        const rG = this.ctx.createGain();
+        rG.gain.setValueAtTime(0.45, now);
+        rG.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        rip.connect(rBp);
+        rBp.connect(rG);
+        rG.connect(this.masterGain);
+        rip.start(now);
+        rip.stop(now + 0.24);
+
+        [740, 784, 1175].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = i === 0 ? 'sawtooth' : 'square';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.25);
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1480;
+          filter.Q.value = 3;
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        });
+      }
+
+      playShotgun() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const sub = this.ctx.createOscillator();
+        const subGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(160, now);
+        sub.frequency.exponentialRampToValueAtTime(22, now + 0.24);
+        subGain.gain.setValueAtTime(0.96, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        sub.connect(subGain);
+        subGain.connect(this.masterGain);
+        sub.start(now);
+        sub.stop(now + 0.32);
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(5400, now);
+        filter.frequency.exponentialRampToValueAtTime(280, now + 0.5);
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.95, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.masterGain);
+        nGain.connect(this.reverbNode);
+        noise.start(now);
+        noise.stop(now + 0.6);
+      }
+
+      playPumpReload() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        // Crisp 0.58s metallic pump-rack reload
+        const clack = (delay, freq) => {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = freq;
+          bp.Q.value = 4.0;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.36, now + delay);
+          g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.058);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(this.masterGain);
+          src.start(now + delay);
+          src.stop(now + delay + 0.068);
+        };
+        clack(0.18, 1950);
+        clack(0.36, 2650);
+      }
+
+      playHumanSaved() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(450, now + 0.18);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(g);
+        g.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+
+      playHumanKilledDread() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        [110, 116.5, 164.8].forEach((f) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.linearRampToValueAtTime(f * 0.84, now + 1.3);
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 320;
+          g.gain.setValueAtTime(0.16, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 1.45);
+        });
+      }
+
+      playJumpscareScream() {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = this.noiseBuffer;
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1400, now);
+        bp.frequency.exponentialRampToValueAtTime(350, now + 0.95);
+        bp.Q.value = 1.1;
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.98, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        noise.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(this.masterGain);
+        noise.start(now);
+        noise.stop(now + 1.08);
+
+        const carrier = this.ctx.createOscillator();
+        const mod = this.ctx.createOscillator();
+        const modGain = this.ctx.createGain();
+        const cGain = this.ctx.createGain();
+        carrier.type = 'sawtooth';
+        carrier.frequency.setValueAtTime(760, now);
+        carrier.frequency.linearRampToValueAtTime(1420, now + 0.13);
+        carrier.frequency.exponentialRampToValueAtTime(300, now + 0.95);
+        mod.type = 'square';
+        mod.frequency.value = 60;
+        modGain.gain.value = 410;
+        cGain.gain.setValueAtTime(0.54, now);
+        cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.98);
+        mod.connect(modGain);
+        modGain.connect(carrier.frequency);
+        carrier.connect(cGain);
+        cGain.connect(this.masterGain);
+        carrier.start(now);
+        mod.start(now);
+        carrier.stop(now + 1.0);
+        mod.stop(now + 1.0);
+
+        const sub = this.ctx.createOscillator();
+        const sGain = this.ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(104, now);
+        sub.frequency.exponentialRampToValueAtTime(20, now + 0.52);
+        sGain.gain.setValueAtTime(0.98, now);
+        sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        sub.connect(sGain);
+        sGain.connect(this.masterGain);
+        sub.start(now);
+        sub.stop(now + 0.6);
+      }
+    }
+
+    /* =========================================================================
+       3. FASTER PACING CONSTANTS, ARCHETYPES & 28-WAVE DECK (20 SAVES TO WIN)
+       ========================================================================= */
+    const TARGET_SAVED = 20;
+    const RELOAD_DURATION = 0.58;
+    const GRACE_WINDOW = 0.26;
+
+    const HUMAN_ARCHETYPES = [
+      { id: 'old_man',     label: 'AN INNOCENT OLD MAN',   heightClass: 'normal', stepStyle: 'elder' },
+      { id: 'old_woman',   label: 'AN INNOCENT OLD WOMAN', heightClass: 'normal', stepStyle: 'elder' },
+      { id: 'adult_man',   label: 'AN INNOCENT MAN',       heightClass: 'normal', stepStyle: 'normal' },
+      { id: 'adult_woman', label: 'AN INNOCENT WOMAN',     heightClass: 'normal', stepStyle: 'normal' },
+      { id: 'child',       label: 'AN INNOCENT CHILD',     heightClass: 'short',  stepStyle: 'child' }
+    ];
+
+    const DEMON_ARCHETYPES = [
+      { id: 'clawed_ghoul',    name: 'THE CLAWED GHOUL',        heightClass: 'normal' },
+      { id: 'charcoal_wraith', name: 'THE CHARCOAL WRAITH',     heightClass: 'normal' },
+      { id: 'decayed_mascot',  name: 'THE DECAYED MASCOT',      heightClass: 'normal' },
+      { id: 'cellar_deadite',  name: 'THE CELLAR DEADITE',      heightClass: 'normal' },
+      { id: 'split_jaw',       name: 'THE SPLIT-JAW STALKER',   heightClass: 'normal' },
+      { id: 'tall_one',        name: 'THE LOOMING TALL ONE',    heightClass: 'tall'   }
+    ];
+
+    function rand(min, max) { return min + Math.random() * (max - min); }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function makeHumanEntity(spawnDelay, totalDur, isLingering = false) {
+      const arch = pick(HUMAN_ARCHETYPES);
+      return {
+        isDemon: false,
+        isMimic: false,
+        isLingering,
+        humanType: arch.id,
+        humanLabel: arch.label,
+        demonType: null,
+        demonName: null,
+        heightClass: arch.heightClass,
+        stepStyle: arch.stepStyle,
+        spawnDelay,
+        totalDur,
+        mimicDelay: null,
+        elapsed: 0,
+        progress: 0,
+        alive: true,
+        resolved: false,
+        mimicSnapped: false,
+        revealedAt: null,
+        postFlashGrace: 0,
+        stepTimer: 0.2 + Math.random() * 0.12,
+        laneOffset: spawnDelay > 0 ? (Math.random() < 0.5 ? -0.075 : 0.075) : 0
+      };
+    }
+
+    function makeDemonEntity(spawnDelay, totalDur, forceMimic = false) {
+      const arch = pick(DEMON_ARCHETYPES);
+      if (forceMimic) {
+        const disguise = pick(HUMAN_ARCHETYPES);
+        return {
+          isDemon: true,
+          isMimic: true,
+          isLingering: false,
+          humanType: disguise.id,
+          humanLabel: disguise.label,
+          demonType: arch.id,
+          demonName: `MIMIC (${arch.name})`,
+          heightClass: disguise.heightClass,
+          stepStyle: disguise.stepStyle,
+          spawnDelay,
+          totalDur,
+          mimicDelay: rand(0.75, 1.15),
+          elapsed: 0,
+          progress: 0,
+          alive: true,
+          resolved: false,
+          mimicSnapped: false,
+          revealedAt: null,
+          postFlashGrace: 0,
+          stepTimer: 0.2 + Math.random() * 0.12,
+          laneOffset: spawnDelay > 0 ? (Math.random() < 0.5 ? -0.075 : 0.075) : 0
+        };
+      }
+
+      return {
+        isDemon: true,
+        isMimic: false,
+        isLingering: false,
+        humanType: null,
+        humanLabel: null,
+        demonType: arch.id,
+        demonName: arch.name,
+        heightClass: arch.heightClass,
+        stepStyle: 'normal',
+        spawnDelay,
+        totalDur,
+        mimicDelay: null,
+        elapsed: 0,
+        progress: 0,
+        alive: true,
+        resolved: false,
+        mimicSnapped: false,
+        revealedAt: null,
+        postFlashGrace: 0,
+        stepTimer: 0.2 + Math.random() * 0.12,
+        laneOffset: spawnDelay > 0 ? (Math.random() < 0.5 ? -0.075 : 0.075) : 0
+      };
+    }
+
+    /**
+     * Generates 28 escalating waves (~40 total entities) guaranteeing 23 humans
+     * so the 20-save goal is always fair and winnable.
+     */
+    function buildWaveDeck() {
+      // Act 1 (8 waves -> 6 humans, 3 demons)
+      const act1 = shuffle([
+        'solo_human', 'solo_human', 'solo_human',
+        'solo_lingering_human', 'pair_two_humans',
+        'solo_demon', 'solo_demon', 'solo_demon'
+      ]);
+
+      // Act 2 (10 waves -> 9 humans, 6 demons)
+      const act2 = shuffle([
+        'solo_human', 'solo_lingering_human',
+        'pair_two_humans', 'pair_two_humans',
+        'pair_demon_human', 'pair_human_demon', 'pair_human_mimic',
+        'solo_mimic', 'solo_demon', 'pair_two_demons'
+      ]);
+
+      // Act 3 (10 waves -> 8 humans, 8 demons)
+      const act3 = shuffle([
+        'solo_late_human', 'solo_late_human',
+        'solo_late_demon', 'solo_late_demon',
+        'pair_two_humans', 'pair_demon_human',
+        'pair_human_demon', 'pair_human_mimic',
+        'pair_two_demons', 'solo_mimic'
+      ]);
+
+      const waveTypes = [...act1, ...act2, ...act3];
+
+      return waveTypes.map((type, idx) => {
+        const diff = idx / (waveTypes.length - 1);
+        let dimDur = rand(1.05, 1.65);
+        let litDur = rand(1.0, 1.3);
+        let isLateFlash = false;
+        let entities = [];
+
+        switch (type) {
+          case 'solo_human':
+            entities = [makeHumanEntity(0, dimDur + litDur, false)];
+            break;
+
+          case 'solo_lingering_human':
+            litDur = rand(1.55, 2.05);
+            entities = [makeHumanEntity(0, dimDur + litDur, true)];
+            break;
+
+          case 'solo_demon':
+            litDur = rand(0.95, 1.25) - diff * 0.08;
+            entities = [makeDemonEntity(0, dimDur + litDur, false)];
+            break;
+
+          case 'solo_mimic': {
+            const m = makeDemonEntity(0, 0, true);
+            const postSnap = rand(0.75, 0.95) - diff * 0.08;
+            litDur = m.mimicDelay + postSnap;
+            m.totalDur = dimDur + litDur;
+            entities = [m];
+            break;
+          }
+
+          case 'solo_late_human':
+            dimDur = rand(1.85, 2.25);
+            litDur = rand(0.62, 0.85);
+            isLateFlash = true;
+            entities = [makeHumanEntity(0, dimDur + litDur, false)];
+            break;
+
+          case 'solo_late_demon':
+            dimDur = rand(1.85, 2.25);
+            litDur = rand(0.60, 0.85);
+            isLateFlash = true;
+            entities = [makeDemonEntity(0, dimDur + litDur, false)];
+            break;
+
+          case 'pair_two_humans': {
+            const stagger = rand(0.85, 1.12);
+            const leadDur = dimDur + rand(1.05, 1.3);
+            litDur = (leadDur - dimDur) + stagger + 0.25;
+            entities = [
+              makeHumanEntity(0, leadDur, false),
+              makeHumanEntity(stagger, leadDur, false)
+            ];
+            break;
+          }
+
+          case 'pair_two_demons': {
+            const stagger = rand(0.92, 1.15);
+            const leadDur = dimDur + rand(1.0, 1.22);
+            litDur = (leadDur - dimDur) + stagger + 0.3;
+            entities = [
+              makeDemonEntity(0, leadDur, false),
+              makeDemonEntity(stagger, leadDur, false)
+            ];
+            break;
+          }
+
+          case 'pair_demon_human': {
+            const stagger = rand(0.88, 1.12);
+            const leadDur = dimDur + rand(1.0, 1.22);
+            litDur = (leadDur - dimDur) + stagger + 0.25;
+            entities = [
+              makeDemonEntity(0, leadDur, false),
+              makeHumanEntity(stagger, leadDur, false)
+            ];
+            break;
+          }
+
+          case 'pair_human_demon': {
+            const stagger = rand(0.88, 1.12);
+            const leadDur = dimDur + rand(1.05, 1.28);
+            litDur = (leadDur - dimDur) + stagger + 0.3;
+            entities = [
+              makeHumanEntity(0, leadDur, false),
+              makeDemonEntity(stagger, leadDur, false)
+            ];
+            break;
+          }
+
+          case 'pair_human_mimic': {
+            const stagger = rand(0.85, 1.05);
+            const leadDur = dimDur + rand(1.0, 1.2);
+            const m = makeDemonEntity(stagger, 0, true);
+            m.mimicDelay = rand(1.15, 1.45);
+            m.totalDur = dimDur + m.mimicDelay + 0.85 - stagger;
+            litDur = m.mimicDelay + 0.9;
+            entities = [
+              makeHumanEntity(0, leadDur, false),
+              m
+            ];
+            break;
+          }
+        }
+
+        return { type, dimDur, litDur, isLateFlash, entities };
+      });
+    }
+
+    /* =========================================================================
+       4. PROCEDURAL CANVAS 2D RENDERER
+          - Cramped Home Hallway + 3 Perspective-Mapped Framed Wall Photos
+          - 5 Humans + 6 Ultra-Scary Demons + RGB-Split Strobe Jumpscares
+       ========================================================================= */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 128;
+    grainCanvas.height = 128;
+    const gCtx = grainCanvas.getContext('2d');
+    function regenerateGrain() {
+      const img = gCtx.createImageData(128, 128);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = Math.random() * 255;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 24;
+      }
+      gCtx.putImageData(img, 0, 0);
+    }
+    regenerateGrain();
+
+    const dustMotes = Array.from({ length: 28 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.75 + 0.12,
+      r: rand(0.7, 1.9),
+      vx: rand(-0.008, 0.008),
+      vy: rand(-0.012, -0.003)
+    }));
+
+    let smokeParticles = [];
+    let W = 0, H = 0, DPR = 1;
+    function resizeCanvas() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * DPR);
+      canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function getHallwayMetrics() {
+      const cx = W * 0.5;
+      const vy = H * 0.41;
+      const unit = Math.min(W, H * 0.62);
+
+      const doorW = unit * 0.25;
+      const doorH = unit * 0.46;
+      const doorTop = vy - doorH * 0.56;
+      const doorBot = doorTop + doorH;
+
+      const bulbY = H * 0.16;
+      const floorThresholdY = H * 0.79;
+
+      const backHalfW = Math.min(doorW * 0.92, W * 0.24);
+      const backLeft = cx - backHalfW;
+      const backRight = cx + backHalfW;
+      const backTop = doorTop - doorH * 0.18;
+      const backBot = doorBot;
+
+      return { cx, vy, unit, doorW, doorH, doorTop, doorBot, bulbY, floorThresholdY, backLeft, backRight, backTop, backBot };
+    }
+
+    function drawPerspectiveWallFrame(m, opts) {
+      const { side, tNear, tFar, yTopFrac, yBotFrac, slot, isHaunted, demonVisible } = opts;
+      const isLeft = side === 'left';
+
+      const wallX = (t) => isLeft ? m.backLeft * t : W - (W - m.backRight) * t;
+      const wallTopY = (t) => m.backTop * t;
+      const wallBotY = (t) => H - (H - m.backBot) * t;
+
+      const x0 = wallX(tNear);
+      const x1 = wallX(tFar);
+      const y0Top = wallTopY(tNear) + (wallBotY(tNear) - wallTopY(tNear)) * yTopFrac;
+      const y0Bot = wallTopY(tNear) + (wallBotY(tNear) - wallTopY(tNear)) * yBotFrac;
+      const y1Top = wallTopY(tFar)  + (wallBotY(tFar)  - wallTopY(tFar))  * yTopFrac;
+      const y1Bot = wallTopY(tFar)  + (wallBotY(tFar)  - wallTopY(tFar))  * yBotFrac;
+
+      ctx.save();
+      // Bevelled wooden frame
+      ctx.fillStyle = isHaunted ? '#1c1411' : '#4a3220';
+      ctx.strokeStyle = isHaunted ? '#362720' : '#7c5838';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0Top);
+      ctx.lineTo(x1, y1Top);
+      ctx.lineTo(x1, y1Bot);
+      ctx.lineTo(x0, y0Bot);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const lerp = (a, b, f) => a + (b - a) * f;
+      const ix0 = lerp(x0, x1, 0.1);
+      const ix1 = lerp(x0, x1, 0.9);
+      const iy0Top = lerp(y0Top, y0Bot, 0.08);
+      const iy0Bot = lerp(y0Top, y0Bot, 0.92);
+      const iy1Top = lerp(y1Top, y1Bot, 0.08);
+      const iy1Bot = lerp(y1Top, y1Bot, 0.92);
+
+      ctx.beginPath();
+      ctx.moveTo(ix0, iy0Top);
+      ctx.lineTo(ix1, iy1Top);
+      ctx.lineTo(ix1, iy1Bot);
+      ctx.lineTo(ix0, iy0Bot);
+      ctx.closePath();
+      ctx.clip();
+
+      const dx = ix1 - ix0;
+      const dyTop = iy1Top - iy0Top;
+      const avgH = ((iy0Bot - iy0Top) + (iy1Bot - iy1Top)) * 0.5;
+
+      ctx.save();
+      ctx.transform(dx, dyTop, 0, avgH, ix0, iy0Top);
+
+      const entry = wallPhotos[slot];
+      if (entry.loaded && entry.img) {
+        ctx.drawImage(entry.img, 0, 0, 1, 1);
+      } else {
+        drawFallbackWallArt(slot);
+      }
+
+      // Subtle horror vignetting ONLY on Haunted Photo 1 & 2 (Cat stays warm & untouched)
+      if (isHaunted) {
+        ctx.fillStyle = demonVisible ? 'rgba(20, 4, 6, 0.44)' : 'rgba(10, 10, 14, 0.24)';
+        ctx.fillRect(0, 0, 1, 1);
+        const vig = ctx.createRadialGradient(0.5, 0.45, 0.16, 0.5, 0.5, 0.72);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, demonVisible ? 'rgba(0,0,0,0.82)' : 'rgba(0,0,0,0.52)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, 1, 1);
+      }
+
+      // Diagonal glass reflection streak
+      const glare = ctx.createLinearGradient(0, 0, 1, 1);
+      glare.addColorStop(0, 'rgba(255,255,255,0.15)');
+      glare.addColorStop(0.35, 'rgba(255,255,255,0.0)');
+      glare.addColorStop(1, 'rgba(255,255,255,0.05)');
+      ctx.fillStyle = glare;
+      ctx.fillRect(0, 0, 1, 1);
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawFallbackWallArt(slot) {
+      if (slot === 'cat') {
+        ctx.fillStyle = '#c8b298';
+        ctx.fillRect(0, 0, 1, 1);
+        ctx.fillStyle = '#f2ede6';
+        ctx.beginPath();
+        ctx.ellipse(0.5, 0.88, 0.42, 0.26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1d1612';
+        ctx.beginPath();
+        ctx.moveTo(0.22, 0.36); ctx.lineTo(0.26, 0.12); ctx.lineTo(0.42, 0.28);
+        ctx.moveTo(0.78, 0.36); ctx.lineTo(0.74, 0.12); ctx.lineTo(0.58, 0.28);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(0.5, 0.52, 0.32, 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#d48c48';
+        ctx.beginPath();
+        ctx.ellipse(0.56, 0.56, 0.12, 0.14, 0.2, 0, Math.PI * 2);
+        ctx.ellipse(0.32, 0.44, 0.08, 0.06, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#383024';
+        ctx.beginPath();
+        ctx.arc(0.38, 0.48, 0.06, 0, Math.PI * 2);
+        ctx.arc(0.62, 0.48, 0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0.36, 0.46, 0.018, 0, Math.PI * 2);
+        ctx.arc(0.60, 0.46, 0.018, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (slot === 'photo1') {
+        ctx.fillStyle = '#24272c';
+        ctx.fillRect(0, 0, 1, 1);
+        ctx.fillStyle = '#121316';
+        ctx.beginPath();
+        ctx.ellipse(0.32, 0.85, 0.22, 0.35, 0, 0, Math.PI * 2);
+        ctx.ellipse(0.70, 0.85, 0.22, 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#8a867e';
+        ctx.beginPath();
+        ctx.ellipse(0.32, 0.42, 0.12, 0.16, 0, 0, Math.PI * 2);
+        ctx.ellipse(0.70, 0.40, 0.12, 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#050506';
+        ctx.fillRect(0.26, 0.39, 0.04, 0.04);
+        ctx.fillRect(0.34, 0.39, 0.04, 0.04);
+        ctx.fillRect(0.64, 0.37, 0.04, 0.04);
+        ctx.fillRect(0.72, 0.37, 0.04, 0.04);
+      } else {
+        ctx.fillStyle = '#1e2126';
+        ctx.fillRect(0, 0, 1, 1);
+        ctx.fillStyle = '#101114';
+        ctx.fillRect(0.28, 0.46, 0.44, 0.54);
+        ctx.fillStyle = '#88837b';
+        ctx.beginPath();
+        ctx.ellipse(0.5, 0.32, 0.16, 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#050506';
+        ctx.beginPath();
+        ctx.arc(0.44, 0.30, 0.025, 0, Math.PI * 2);
+        ctx.arc(0.56, 0.30, 0.025, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawHallway(m, time, lightLevel, demonVisible) {
+      const { cx, doorW, doorH, doorTop, doorBot, bulbY, floorThresholdY, backLeft, backRight, backTop, backBot } = m;
+
+      // 1. Ceiling
+      const ceilGrad = ctx.createLinearGradient(0, 0, 0, backTop);
+      ceilGrad.addColorStop(0, '#1c1915');
+      ceilGrad.addColorStop(1, '#0d0c0b');
+      ctx.fillStyle = ceilGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(backRight, backTop); ctx.lineTo(backLeft, backTop);
+      ctx.closePath();
+      ctx.fill();
+
+      // 2. Wooden Floorboards
+      const floorGrad = ctx.createLinearGradient(0, backBot, 0, H);
+      floorGrad.addColorStop(0, '#110d0a');
+      floorGrad.addColorStop(0.55, '#291e16');
+      floorGrad.addColorStop(1, '#18110c');
+      ctx.fillStyle = floorGrad;
+      ctx.beginPath();
+      ctx.moveTo(backLeft, backBot); ctx.lineTo(backRight, backBot); ctx.lineTo(W, H); ctx.lineTo(0, H);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.58)';
+      ctx.lineWidth = 1.5;
+      for (let i = -5; i <= 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * (doorW * 0.18), backBot);
+        ctx.lineTo(cx + i * (W * 0.14), H);
+        ctx.stroke();
+      }
+
+      // 3. Frayed Hallway Runner Rug (Point of No Return)
+      const rugTopW = doorW * 0.86;
+      const rugBotW = Math.min(W * 0.72, m.unit * 1.02);
+      ctx.fillStyle = '#3a1615';
+      ctx.beginPath();
+      ctx.moveTo(cx - rugTopW * 0.5, backBot + 8);
+      ctx.lineTo(cx + rugTopW * 0.5, backBot + 8);
+      ctx.lineTo(cx + rugBotW * 0.5, floorThresholdY);
+      ctx.lineTo(cx - rugBotW * 0.5, floorThresholdY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(218, 194, 148, 0.65)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - rugBotW * 0.5, floorThresholdY);
+      ctx.lineTo(cx + rugBotW * 0.5, floorThresholdY);
+      ctx.stroke();
+
+      // 4. Side Walls with Weathered Striped Wallpaper
+      const drawWall = (isLeft) => {
+        const grad = ctx.createLinearGradient(isLeft ? 0 : W, 0, isLeft ? backLeft : backRight, 0);
+        grad.addColorStop(0, '#2e2820');
+        grad.addColorStop(1, '#14120f');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        if (isLeft) {
+          ctx.moveTo(0, 0); ctx.lineTo(backLeft, backTop); ctx.lineTo(backLeft, backBot); ctx.lineTo(0, H);
+        } else {
+          ctx.moveTo(W, 0); ctx.lineTo(backRight, backTop); ctx.lineTo(backRight, backBot); ctx.lineTo(W, H);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.24)';
+        ctx.lineWidth = 2;
+        for (let s = 1; s <= 7; s++) {
+          const t = s / 8;
+          const x = isLeft ? backLeft * t : W - (W - backRight) * t;
+          const yTop = backTop * t;
+          const yBot = H - (H - backBot) * t;
+          ctx.beginPath();
+          ctx.moveTo(x, yTop);
+          ctx.lineTo(x, yBot);
+          ctx.stroke();
+        }
+      };
+      drawWall(true);
+      drawWall(false);
+
+      // 5. Three Perspective-Mapped Framed Wall Pictures
+      drawPerspectiveWallFrame(m, {
+        side: 'left',
+        tNear: 0.14, tFar: 0.72,
+        yTopFrac: 0.28, yBotFrac: 0.58,
+        slot: 'cat',
+        isHaunted: false,
+        demonVisible: false
+      });
+
+      drawPerspectiveWallFrame(m, {
+        side: 'right',
+        tNear: 0.12, tFar: 0.78,
+        yTopFrac: 0.18, yBotFrac: 0.41,
+        slot: 'photo1',
+        isHaunted: true,
+        demonVisible
+      });
+
+      drawPerspectiveWallFrame(m, {
+        side: 'right',
+        tNear: 0.16, tFar: 0.72,
+        yTopFrac: 0.45, yBotFrac: 0.75,
+        slot: 'photo2',
+        isHaunted: true,
+        demonVisible
+      });
+
+      // 6. Back Wall & Slightly Ajar Moonlit Front Door
+      ctx.fillStyle = '#100f0d';
+      ctx.fillRect(backLeft, backTop, backRight - backLeft, backBot - backTop);
+
+      ctx.fillStyle = '#05080d';
+      ctx.fillRect(cx - doorW * 0.5, doorTop, doorW, doorH);
+
+      const moonGrad = ctx.createLinearGradient(cx - doorW * 0.5, doorTop, cx + doorW * 0.35, doorBot);
+      moonGrad.addColorStop(0, 'rgba(135, 175, 225, 0.38)');
+      moonGrad.addColorStop(0.6, 'rgba(68, 96, 138, 0.16)');
+      moonGrad.addColorStop(1, 'rgba(15, 24, 38, 0.0)');
+      ctx.fillStyle = moonGrad;
+      ctx.fillRect(cx - doorW * 0.5, doorTop, doorW * 0.58, doorH);
+
+      ctx.fillStyle = '#1b1511';
+      ctx.beginPath();
+      ctx.moveTo(cx + doorW * 0.5, doorTop);
+      ctx.lineTo(cx + doorW * 0.06, doorTop + 8);
+      ctx.lineTo(cx + doorW * 0.06, doorBot - 5);
+      ctx.lineTo(cx + doorW * 0.5, doorBot);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#272019';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(cx - doorW * 0.5, doorTop, doorW, doorH);
+
+      // 7. Swaying Bare Tungsten Bulb
+      const sway = Math.sin(time * 1.3) * 4.5;
+      const bx = cx + sway;
+      ctx.strokeStyle = '#0b0b0b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(bx, bulbY - 8);
+      ctx.stroke();
+
+      ctx.fillStyle = '#242220';
+      ctx.fillRect(bx - 5, bulbY - 12, 10, 9);
+
+      ctx.beginPath();
+      ctx.arc(bx, bulbY + 2, 8, 0, Math.PI * 2);
+      if (lightLevel > 0.25) {
+        ctx.fillStyle = `rgba(255, 244, 198, ${0.62 + lightLevel * 0.38})`;
+        ctx.shadowColor = '#ffd784';
+        ctx.shadowBlur = 30 * lightLevel;
+      } else {
+        ctx.fillStyle = '#2a2825';
+        ctx.shadowBlur = 0;
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    /**
+     * Neutral dark humanoid silhouette during dim approach (anti-cheat).
+     */
+    function drawNeutralSilhouette(cx, feetY, scale, heightClass) {
+      const hMult = heightClass === 'short' ? 0.68 : (heightClass === 'tall' ? 1.18 : 1.0);
+      ctx.save();
+      ctx.translate(cx, feetY);
+      ctx.scale(scale, scale * hMult);
+
+      ctx.fillStyle = '#06070a';
+      ctx.fillRect(-25, -124, 19, 124);
+      ctx.fillRect(6, -124, 19, 124);
+      ctx.beginPath();
+      ctx.moveTo(-42, -254); ctx.lineTo(42, -254); ctx.lineTo(34, -118); ctx.lineTo(-34, -118);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(-52, -246, 14, 110);
+      ctx.fillRect(38, -246, 14, 110);
+      ctx.fillRect(-10, -276, 20, 24);
+      ctx.beginPath();
+      ctx.ellipse(0, -304, 27, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /**
+     * 5 Distinct Human Archetypes.
+     */
+    function drawHuman(cx, feetY, scale, type) {
+      const hMult = type === 'child' ? 0.68 : 1.0;
+      ctx.save();
+      ctx.translate(cx, feetY);
+      ctx.scale(scale, scale * hMult);
+
+      ctx.fillStyle = type === 'old_woman' ? '#242026' : '#181a20';
+      ctx.fillRect(-23, -120, 17, 120);
+      ctx.fillRect(6, -120, 17, 120);
+
+      if (type === 'old_man') {
+        ctx.fillStyle = '#4f4638';
+        ctx.beginPath();
+        ctx.moveTo(-40, -246); ctx.lineTo(40, -246); ctx.lineTo(35, -116); ctx.lineTo(-35, -116);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#c8c2b4';
+        ctx.fillRect(-8, -246, 16, 80);
+        ctx.strokeStyle = '#6b4728';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(48, -145); ctx.lineTo(54, 0); ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(44, -145, 7, Math.PI, 0); ctx.stroke();
+      } else if (type === 'old_woman') {
+        ctx.fillStyle = '#5c4b5e';
+        ctx.beginPath();
+        ctx.moveTo(-45, -248); ctx.lineTo(45, -248); ctx.lineTo(38, -116); ctx.lineTo(-38, -116);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#7c6b7e';
+        ctx.beginPath();
+        ctx.moveTo(-45, -248); ctx.lineTo(45, -248); ctx.lineTo(0, -182);
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'adult_man') {
+        ctx.fillStyle = '#2d3733';
+        ctx.beginPath();
+        ctx.moveTo(-48, -258); ctx.lineTo(48, -258); ctx.lineTo(38, -116); ctx.lineTo(-38, -116);
+        ctx.closePath();
+        ctx.fill();
+      } else if (type === 'adult_woman') {
+        ctx.fillStyle = '#3c2b2c';
+        ctx.beginPath();
+        ctx.moveTo(-40, -254); ctx.lineTo(40, -254); ctx.lineTo(38, -112); ctx.lineTo(-38, -112);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#803535';
+        ctx.fillRect(-20, -260, 40, 22);
+      } else if (type === 'child') {
+        ctx.fillStyle = '#2f4562';
+        ctx.beginPath();
+        ctx.moveTo(-44, -252); ctx.lineTo(44, -252); ctx.lineTo(40, -114); ctx.lineTo(-40, -114);
+        ctx.closePath();
+        ctx.fill();
+        // Backpack straps
+        ctx.strokeStyle = '#1b2636';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-24, -250); ctx.lineTo(-24, -155);
+        ctx.moveTo(24, -250);  ctx.lineTo(24, -155);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = type === 'old_man' ? '#4f4638' : (type === 'child' ? '#2f4562' : '#2b2d34');
+      ctx.fillRect(-52, -244, 14, 100);
+      ctx.fillRect(38, -244, 14, 100);
+
+      const headY = type === 'old_man' ? -294 : -304;
+      ctx.fillStyle = type === 'old_man' || type === 'old_woman' ? '#d4b8a0' : '#dfbe9f';
+      ctx.fillRect(-9, headY + 26, 18, 22);
+      ctx.beginPath();
+      ctx.ellipse(0, headY, 26, 33, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (type === 'old_man') {
+        ctx.fillStyle = '#b4b2ac';
+        ctx.beginPath();
+        ctx.arc(-20, headY - 8, 9, 0, Math.PI * 2);
+        ctx.arc(20, headY - 8, 9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'old_woman') {
+        ctx.fillStyle = '#c8c6c0';
+        ctx.beginPath();
+        ctx.arc(0, headY - 12, 27, Math.PI, Math.PI * 2);
+        ctx.arc(0, headY - 38, 12, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'adult_woman') {
+        ctx.fillStyle = '#1b1411';
+        ctx.beginPath();
+        ctx.arc(0, headY - 10, 28, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(-29, headY - 10, 10, 56);
+        ctx.fillRect(19, headY - 10, 10, 56);
+      } else if (type === 'adult_man') {
+        ctx.fillStyle = '#1e1713';
+        ctx.beginPath();
+        ctx.arc(0, headY - 12, 27, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(28, 22, 18, 0.55)';
+        ctx.beginPath();
+        ctx.arc(0, headY + 8, 23, 0.15, Math.PI - 0.15);
+        ctx.fill();
+      } else if (type === 'child') {
+        ctx.fillStyle = '#2a1d15';
+        ctx.beginPath();
+        ctx.arc(0, headY - 10, 27, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#f4f2ec';
+      ctx.beginPath();
+      ctx.ellipse(-10, headY - 2, 5.5, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(10, headY - 2, 5.5, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#151210';
+      ctx.beginPath();
+      ctx.arc(-10, headY - 2, 2.5, 0, Math.PI * 2);
+      ctx.arc(10, headY - 2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (type === 'old_man' || type === 'old_woman') {
+        ctx.strokeStyle = '#554d42';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(-10, headY - 2, 8.5, 0, Math.PI * 2);
+        ctx.arc(10, headY - 2, 8.5, 0, Math.PI * 2);
+        ctx.moveTo(-2, headY - 2); ctx.lineTo(2, headY - 2);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#6c443a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, headY + 19, 6, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    /**
+     * 6 ULTRA-SCARY PROCEDURAL DEMON ARCHETYPES:
+     * 1. clawed_ghoul
+     * 2. charcoal_wraith
+     * 3. decayed_mascot (original uncanny rabbit/jester mascot)
+     * 4. cellar_deadite
+     * 5. split_jaw
+     * 6. tall_one
+     */
+    function drawDemon(cx, feetY, scale, type, time, heightClass) {
+      const hMult = heightClass === 'tall' ? 1.24 : 1.0;
+      const tick = Math.floor(time * 18);
+      const spasm = (tick % 8 === 0) ? 1.9 : 1.0;
+      const jx = Math.sin(tick * 19.7) * 4.5 * spasm;
+      const jy = Math.cos(tick * 29.3) * 3.0 * spasm;
+
+      ctx.save();
+      ctx.translate(cx + jx * scale, feetY + jy * scale);
+      ctx.scale(scale, scale * hMult);
+
+      // --- BODY & LIMBS ---
+      if (type === 'decayed_mascot') {
+        // Tattered bloodstained vintage jacket + crooked red bow-tie
+        ctx.fillStyle = '#181a18';
+        ctx.fillRect(-22, -124, 15, 124);
+        ctx.fillRect(7, -124, 15, 124);
+
+        ctx.fillStyle = '#1e3834'; // soiled vintage teal jacket
+        ctx.beginPath();
+        ctx.moveTo(-48, -258); ctx.lineTo(48, -258); ctx.lineTo(36, -118); ctx.lineTo(-36, -118);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dirty bloodstained shirt front
+        ctx.fillStyle = '#aba08a';
+        ctx.beginPath();
+        ctx.moveTo(-18, -256); ctx.lineTo(18, -256); ctx.lineTo(14, -122); ctx.lineTo(-14, -122);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(115, 12, 16, 0.72)';
+        ctx.beginPath();
+        ctx.arc(-4, -185, 10, 0, Math.PI * 2);
+        ctx.arc(8, -160, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crooked red bow-tie
+        ctx.save();
+        ctx.translate(0, -252);
+        ctx.rotate(-0.18);
+        ctx.fillStyle = '#8e2226';
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(-26, -14); ctx.lineTo(-24, 14); ctx.closePath();
+        ctx.moveTo(0, 0); ctx.lineTo(26, -12);  ctx.lineTo(24, 16);  ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#5a1214';
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Arms
+        ctx.strokeStyle = '#1b302d';
+        ctx.lineWidth = 14;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-46, -246); ctx.lineTo(-64, -155); ctx.lineTo(-54, -95);
+        ctx.moveTo(46, -246);  ctx.lineTo(64, -155);  ctx.lineTo(54, -95);
+        ctx.stroke();
+      } else {
+        // Gaunt dark skeletal/rotting body
+        ctx.fillStyle = '#08070a';
+        ctx.fillRect(-22, -126, 12, 126);
+        ctx.fillRect(10, -126, 12, 126);
+
+        ctx.fillStyle = type === 'clawed_ghoul' ? '#132426' : '#0e0c11';
+        ctx.beginPath();
+        ctx.moveTo(-48, -260); ctx.lineTo(48, -260); ctx.lineTo(24, -120); ctx.lineTo(-24, -120);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ribbed skeletal tendons & clavicle ridges
+        ctx.strokeStyle = type === 'charcoal_wraith' ? 'rgba(220, 218, 214, 0.45)' : 'rgba(175, 165, 152, 0.28)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-36, -248); ctx.quadraticCurveTo(0, -236, 36, -248);
+        for (let r = 0; r < 4; r++) {
+          const ry = -222 + r * 18;
+          ctx.moveTo(-26 + r * 2, ry); ctx.quadraticCurveTo(0, ry + 7, 26 - r * 2, ry);
+        }
+        ctx.stroke();
+
+        // Reaching clawed arms (extra lunging for Clawed Ghoul & Tall One)
+        const reachOut = (type === 'clawed_ghoul' || type === 'tall_one') ? 1.25 : 1.0;
+        const armJitter = Math.sin(tick * 13) * 5;
+        ctx.strokeStyle = type === 'clawed_ghoul' ? '#2c5458' : (type === 'charcoal_wraith' ? '#b8b4ac' : '#0c0a0f');
+        ctx.lineWidth = type === 'tall_one' ? 8 : 11;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-46, -248); ctx.lineTo((-72 + armJitter) * reachOut, -172); ctx.lineTo(-60 * reachOut, -92);
+        ctx.moveTo(46, -248);  ctx.lineTo((72 - armJitter) * reachOut, -172);  ctx.lineTo(60 * reachOut, -92);
+        ctx.stroke();
+
+        // Long razor claws
+        ctx.strokeStyle = type === 'clawed_ghoul' ? '#8c7258' : '#c4bcb0';
+        ctx.lineWidth = 2.4;
+        [-60 * reachOut, 60 * reachOut].forEach((ax) => {
+          for (let c = -9; c <= 9; c += 6) {
+            ctx.beginPath();
+            ctx.moveTo(ax, -92);
+            ctx.lineTo(ax + c * 1.6, -54);
+            ctx.stroke();
+          }
+        });
+      }
+
+      // --- HEAD GROUP ---
+      ctx.save();
+      ctx.translate(0, -306);
+
+      if (type === 'split_jaw') {
+        ctx.rotate(Math.sin(tick * 27) * 0.22);
+      } else if (type === 'tall_one') {
+        ctx.translate(16, 12);
+        ctx.rotate(0.55 + Math.sin(tick * 17) * 0.08);
+      }
+
+      // Archetype-specific head & facial horror
+      if (type === 'clawed_ghoul') {
+        // Wild jagged spiky dark hair
+        ctx.fillStyle = '#0c1820';
+        ctx.beginPath();
+        ctx.moveTo(-34, -14);
+        ctx.lineTo(-42, -48); ctx.lineTo(-20, -38); ctx.lineTo(-10, -64);
+        ctx.lineTo(4, -44);   ctx.lineTo(22, -62);  ctx.lineTo(28, -36);
+        ctx.lineTo(44, -44);  ctx.lineTo(34, -14);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cracked bruised pale-teal skin
+        const grad = ctx.createRadialGradient(0, -4, 6, 0, 4, 44);
+        grad.addColorStop(0, '#72a8a4');
+        grad.addColorStop(0.75, '#3b6466');
+        grad.addColorStop(1, '#1a2d30');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 34, 40, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Skin cracks
+        ctx.strokeStyle = '#3a1414';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-22, -26); ctx.lineTo(-14, -14); ctx.lineTo(-18, -6);
+        ctx.moveTo(20, -22);  ctx.lineTo(14, -10);
+        ctx.stroke();
+
+        // Wide bulging bloodshot amber-orange eyes with tiny pinprick pupils
+        [[-14, -10, 12], [14, -10, 12]].forEach(([ex, ey, er]) => {
+          ctx.fillStyle = '#e8dcc0';
+          ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e67818';
+          ctx.beginPath(); ctx.arc(ex, ey, er * 0.52, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#050202';
+          ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Massive gaping fang-filled screaming mouth dripping dark blood
+        ctx.fillStyle = '#180406';
+        ctx.beginPath();
+        ctx.ellipse(0, 22, 24, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e2d6b6';
+        for (let t = -18; t <= 18; t += 6) {
+          ctx.beginPath(); ctx.moveTo(t - 2.5, 6);  ctx.lineTo(t, 18); ctx.lineTo(t + 2.5, 6);  ctx.fill();
+          ctx.beginPath(); ctx.moveTo(t - 2.5, 38); ctx.lineTo(t, 27); ctx.lineTo(t + 2.5, 38); ctx.fill();
+        }
+        ctx.fillStyle = '#6c0a0e';
+        ctx.fillRect(-4, 38, 4, 16);
+      } else if (type === 'charcoal_wraith') {
+        // Stark bone-white & charcoal crosshatched gaunt skull-like face
+        const grad = ctx.createRadialGradient(0, -6, 6, 0, 4, 45);
+        grad.addColorStop(0, '#eae8e2');
+        grad.addColorStop(0.7, '#9e9c98');
+        grad.addColorStop(1, '#262524');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-30, -28); ctx.quadraticCurveTo(0, -48, 30, -28);
+        ctx.lineTo(26, 12); ctx.lineTo(12, 42); ctx.lineTo(-12, 42); ctx.lineTo(-26, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Charcoal crosshatching lines
+        ctx.strokeStyle = 'rgba(20, 20, 22, 0.55)';
+        ctx.lineWidth = 1.4;
+        for (let i = -24; i <= 24; i += 6) {
+          ctx.beginPath(); ctx.moveTo(i, -34); ctx.lineTo(i - 6, 36); ctx.stroke();
+        }
+
+        // Huge drooping pitch-black abyssal eye sockets with cold white pinprick glints
+        ctx.fillStyle = '#030305';
+        ctx.beginPath();
+        ctx.ellipse(-14, -8, 12, 15, 0.18, 0, Math.PI * 2);
+        ctx.ellipse(14, -10, 12, 16, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-12, -12, 2.0, 0, Math.PI * 2);
+        ctx.arc(15, -14, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Elongated hollow screaming oval mouth
+        ctx.fillStyle = '#040305';
+        ctx.beginPath();
+        ctx.ellipse(0, 22, 12, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'decayed_mascot') {
+        // Original torn ragged drooping long vintage rabbit/jester ears
+        ctx.fillStyle = '#242c2a';
+        ctx.beginPath();
+        ctx.ellipse(-24, -56, 11, 34, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(26, -50, 11, 32, 0.48, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#5c4c48';
+        ctx.beginPath();
+        ctx.ellipse(-24, -56, 5, 22, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(26, -50, 5, 20, 0.48, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cracked soiled porcelain-skull muzzle
+        const grad = ctx.createRadialGradient(0, 0, 6, 0, 4, 42);
+        grad.addColorStop(0, '#d8d4c4');
+        grad.addColorStop(0.72, '#8e968c');
+        grad.addColorStop(1, '#343c3a');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 34, 36, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sunken dead black-teal eyes
+        ctx.fillStyle = '#081416';
+        ctx.beginPath();
+        ctx.ellipse(-13, -8, 10, 12, 0, 0, Math.PI * 2);
+        ctx.ellipse(13, -8, 10, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#3c6e70';
+        ctx.beginPath();
+        ctx.arc(-13, -8, 4.5, 0, Math.PI * 2);
+        ctx.arc(13, -8, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hollow black nose
+        ctx.fillStyle = '#0a0a0c';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 6, 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wide stitched bloody grin packed with crooked needle teeth
+        ctx.fillStyle = '#240507';
+        ctx.beginPath();
+        ctx.moveTo(-28, 12); ctx.quadraticCurveTo(0, 38, 28, 12);
+        ctx.quadraticCurveTo(0, 20, -28, 12);
+        ctx.fill();
+        ctx.fillStyle = '#dfd2b8';
+        for (let t = -20; t <= 20; t += 5.5) {
+          ctx.beginPath(); ctx.moveTo(t - 2, 14); ctx.lineTo(t, 26); ctx.lineTo(t + 2, 14); ctx.fill();
+        }
+      } else if (type === 'cellar_deadite') {
+        // Wild tangled dark hair
+        ctx.fillStyle = '#0e0b0a';
+        ctx.beginPath();
+        ctx.ellipse(0, -6, 42, 46, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wrinkled/veined decaying face with bloody cracks
+        const grad = ctx.createRadialGradient(0, 0, 6, 0, 4, 40);
+        grad.addColorStop(0, '#b89484');
+        grad.addColorStop(0.7, '#765046');
+        grad.addColorStop(1, '#321c18');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 2, 30, 37, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Veins & wrinkles
+        ctx.strokeStyle = '#381010';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-20, -22); ctx.lineTo(-6, -16); ctx.lineTo(6, -24); ctx.lineTo(18, -16);
+        ctx.moveTo(-24, 6);   ctx.lineTo(-14, 14);
+        ctx.moveTo(24, 6);    ctx.lineTo(14, 14);
+        ctx.stroke();
+
+        // Solid glowing milky-white eyes ringed in dark bruised flesh
+        ctx.fillStyle = '#1e0b0c';
+        ctx.beginPath();
+        ctx.ellipse(-12, -8, 10, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(12, -8, 10, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8f6f0';
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.ellipse(-12, -8, 6.5, 5, 0, 0, Math.PI * 2);
+        ctx.ellipse(12, -8, 6.5, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Snarling crimson-stained double-row jagged teeth
+        ctx.fillStyle = '#360406';
+        ctx.fillRect(-18, 12, 36, 18);
+        ctx.fillStyle = '#e8dcc8';
+        for (let t = -15; t <= 15; t += 5) {
+          ctx.fillRect(t - 1.8, 12, 3.6, 8);
+          ctx.fillRect(t - 1.8, 22, 3.6, 8);
+        }
+      } else if (type === 'split_jaw') {
+        // Pale gaunt skull + unhinged torn jaw hanging down onto chest
+        const grad = ctx.createRadialGradient(0, -10, 6, 0, 20, 64);
+        grad.addColorStop(0, '#e2dbd0');
+        grad.addColorStop(1, '#4a3d38');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(0, 22, 29, 64, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Asymmetrical staring bloodshot eyes
+        [[-13, -12, 9], [13, -8, 12]].forEach(([ex, ey, er]) => {
+          ctx.fillStyle = '#e8c4be';
+          ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#050203';
+          ctx.beginPath(); ctx.arc(ex, ey, 2.8, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Massive black void mouth + needle teeth
+        ctx.fillStyle = '#040102';
+        ctx.beginPath();
+        ctx.ellipse(0, 36, 21, 44, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e2d6bc';
+        for (let t = -16; t <= 16; t += 5.4) {
+          ctx.beginPath(); ctx.moveTo(t - 2, 2);  ctx.lineTo(t, 18); ctx.lineTo(t + 2, 2);  ctx.fill();
+          ctx.beginPath(); ctx.moveTo(t - 2, 74); ctx.lineTo(t, 56); ctx.lineTo(t + 2, 74); ctx.fill();
+        }
+      } else {
+        // tall_one: pale hollow face with stretched ear-to-ear grin
+        ctx.fillStyle = '#dad4c8';
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 23, 52, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#020203';
+        ctx.beginPath();
+        ctx.ellipse(-10, -12, 7, 13, 0, 0, Math.PI * 2);
+        ctx.ellipse(10, -12, 7, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-10, -12, 1.8, 0, Math.PI * 2);
+        ctx.arc(10, -12, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#050203';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-24, 14); ctx.quadraticCurveTo(0, 44, 24, 14);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /**
+     * FULL-SCREEN RGB-SPLIT STROBE JUMPSCARE matching the exact demon archetype.
+     */
+    function drawJumpscareFace(demonType, elapsed) {
+      const zoom = 1.0 + Math.min(elapsed * 2.8, 0.78);
+      const shakeX = (Math.random() - 0.5) * 34;
+      const shakeY = (Math.random() - 0.5) * 34;
+      const strobe = Math.floor(elapsed * 38) % 3 === 0;
+
+      ctx.fillStyle = strobe ? '#1c0404' : '#030102';
+      ctx.fillRect(0, 0, W, H);
+
+      const renderLayer = (offsetX, tint) => {
+        ctx.save();
+        ctx.translate(W * 0.5 + shakeX + offsetX, H * 0.5 + shakeY);
+        const baseScale = (Math.min(W, H) / 92) * zoom;
+        ctx.scale(baseScale, baseScale);
+
+        if (demonType === 'tall_one') ctx.rotate(0.45);
+
+        // Base skull/face silhouette
+        ctx.fillStyle = tint || (
+          demonType === 'clawed_ghoul' ? '#5c8c8a' :
+          demonType === 'charcoal_wraith' ? '#d8d6d0' :
+          demonType === 'decayed_mascot' ? '#c8c4b2' :
+          demonType === 'cellar_deadite' ? '#9e7266' : '#d2c8ba'
+        );
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 48, demonType === 'split_jaw' ? 76 : 62, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!tint) {
+          // Eyes
+          if (demonType === 'clawed_ghoul') {
+            [[-20, -14, 17], [20, -14, 17]].forEach(([ex, ey, er]) => {
+              ctx.fillStyle = '#efe2c6';
+              ctx.beginPath(); ctx.arc(ex, ey, er, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#e87816';
+              ctx.beginPath(); ctx.arc(ex, ey, er * 0.54, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#040202';
+              ctx.beginPath(); ctx.arc(ex, ey, 3.2, 0, Math.PI * 2); ctx.fill();
+            });
+          } else if (demonType === 'cellar_deadite') {
+            ctx.fillStyle = '#1c0808';
+            ctx.beginPath();
+            ctx.ellipse(-20, -14, 16, 12, 0, 0, Math.PI * 2);
+            ctx.ellipse(20, -14, 16, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(-20, -14, 11, 8, 0, 0, Math.PI * 2);
+            ctx.ellipse(20, -14, 11, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#020203';
+            ctx.beginPath();
+            ctx.ellipse(-20, -15, 16, 21, 0, 0, Math.PI * 2);
+            ctx.ellipse(20, -15, 16, 21, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = strobe ? '#ffffff' : '#ff2a1e';
+            ctx.beginPath();
+            ctx.arc(-20, -15, 3.6, 0, Math.PI * 2);
+            ctx.arc(20, -15, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Gaping Mouth & Teeth
+          ctx.fillStyle = '#040102';
+          ctx.beginPath();
+          ctx.ellipse(0, 28, 30, demonType === 'split_jaw' ? 46 : 32, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (demonType !== 'charcoal_wraith') {
+            ctx.fillStyle = '#f2e8d4';
+            for (let i = -24; i <= 24; i += 6) {
+              ctx.beginPath(); ctx.moveTo(i - 2.6, 2);  ctx.lineTo(i, 20); ctx.lineTo(i + 2.6, 2);  ctx.fill();
+              ctx.beginPath(); ctx.moveTo(i - 2.6, 54); ctx.lineTo(i, 36); ctx.lineTo(i + 2.6, 54); ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
+      };
+
+      ctx.globalAlpha = 0.45;
+      renderLayer(-13, 'rgba(255, 20, 20, 0.8)');
+      renderLayer(13, 'rgba(20, 220, 255, 0.8)');
+      ctx.globalAlpha = 1.0;
+      renderLayer(0, null);
+    }
+
+    function drawShotgun(time, recoil, reloadProgress, muzzleFlash) {
+      const swayX = Math.sin(time * 1.8) * 5;
+      const swayY = Math.cos(time * 2.4) * 3;
+      const reloadDip = reloadProgress > 0 ? Math.sin(reloadProgress * Math.PI) * 76 : 0;
+      const kickY = recoil * 50;
+
+      const baseX = W * 0.5 + Math.min(W * 0.14, 72) + swayX;
+      const baseY = H + 16 + swayY + kickY + reloadDip;
+
+      smokeParticles.forEach((p) => {
+        ctx.fillStyle = `rgba(185, 182, 178, ${p.a})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.save();
+      ctx.translate(baseX, baseY);
+
+      ctx.fillStyle = '#090a0d';
+      ctx.beginPath();
+      ctx.moveTo(-22, 0); ctx.lineTo(-14, -158); ctx.lineTo(14, -158); ctx.lineTo(26, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(185, 180, 170, 0.18)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-13, -154); ctx.lineTo(-19, -12);
+      ctx.stroke();
+
+      ctx.fillStyle = '#b44238';
+      ctx.beginPath();
+      ctx.arc(0, -159, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (muzzleFlash > 0.1) {
+        ctx.fillStyle = `rgba(255, 246, 215, ${muzzleFlash})`;
+        ctx.beginPath();
+        ctx.arc(0, -168, 48 * muzzleFlash, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       5. MAIN GAME STATE & ENGINE
+       ========================================================================= */
+    const audio = new HorrorAudio();
+
+    const hudEl = document.getElementById('hud');
+    const hudSavedEl = document.getElementById('hud-saved');
+    const hudWaveEl = document.getElementById('hud-wave');
+    const hudWaveTotalEl = document.getElementById('hud-wave-total');
+    const triggerContainer = document.getElementById('trigger-container');
+    const shootBtn = document.getElementById('shoot-btn');
+    const shootLabel = document.getElementById('shoot-label');
+    const reloadFill = document.getElementById('reload-fill');
+    const titleScreen = document.getElementById('title-screen');
+    const endScreen = document.getElementById('end-screen');
+    const endTitleEl = document.getElementById('end-title');
+    const endCauseEl = document.getElementById('end-cause');
+    const endReasonEl = document.getElementById('end-reason');
+    const statSavedEl = document.getElementById('stat-saved');
+    const statKilledEl = document.getElementById('stat-killed');
+    const statMimicsEl = document.getElementById('stat-mimics');
+    const statReactionEl = document.getElementById('stat-reaction');
+    const recBestEl = document.getElementById('rec-best');
+    const recWinsEl = document.getElementById('rec-wins');
+    const muteBtn = document.getElementById('mute-btn');
+    const iconSoundOn = document.getElementById('icon-sound-on');
+    const iconSoundOff = document.getElementById('icon-sound-off');
+
+    function loadRecords() {
+      try {
+        recBestEl.textContent = localStorage.getItem('deadbulb_best_saved') || '0';
+        recWinsEl.textContent = localStorage.getItem('deadbulb_wins') || '0';
+      } catch (_) {}
+    }
+    loadRecords();
+
+    const state = {
+      mode: 'title',
+      deck: [],
+      waveIndex: 0,
+      savedCount: 0,
+      demonsKilled: 0,
+      mimicsCaught: 0,
+      fastestReactionMs: null,
+
+      wave: null,
+      waveTime: 0,
+      lightOn: false,
+      lightLevel: 0,
+      sputterTimer: 0,
+      heartbeatTimer: 0,
+
+      reloadTimer: 0,
+      muzzleFlash: 0,
+      recoil: 0,
+      killSplatter: 0,
+      killSplatterPos: { x: 0, y: 0, scale: 1 },
+      humanFailFlash: 0,
+      stateTimer: 0,
+      failCause: '',
+      failReason: '',
+      jumpscareType: 'clawed_ghoul',
+      demonVisibleOnScreen: false
+    };
+
+    function updateHUD() {
+      hudSavedEl.textContent = String(state.savedCount).padStart(2, '0');
+      hudWaveEl.textContent = String(Math.min(state.waveIndex + 1, state.deck.length)).padStart(2, '0');
+      hudWaveTotalEl.textContent = String(state.deck.length);
+    }
+
+    function startNewRun() {
+      audio.init();
+      audio.stopDemonHorrorSurge(false);
+
+      state.deck = buildWaveDeck();
+      state.waveIndex = 0;
+      state.savedCount = 0;
+      state.demonsKilled = 0;
+      state.mimicsCaught = 0;
+      state.fastestReactionMs = null;
+      state.reloadTimer = 0;
+      state.muzzleFlash = 0;
+      state.recoil = 0;
+      state.killSplatter = 0;
+      state.humanFailFlash = 0;
+      smokeParticles = [];
+
+      titleScreen.classList.add('hidden');
+      endScreen.classList.add('hidden');
+      hudEl.classList.add('visible');
+      triggerContainer.classList.add('visible');
+
+      updateHUD();
+      beginNextWave();
+    }
+
+    function beginNextWave() {
+      audio.stopDemonHorrorSurge(false);
+      state.demonVisibleOnScreen = false;
+
+      if (state.savedCount >= TARGET_SAVED) {
+        triggerEndScreen(true, 'DAWN BREAKS', 'You held the hallway until sunrise and rescued 20 survivors.');
+        return;
+      }
+      if (state.waveIndex >= state.deck.length) {
+        triggerEndScreen(false, 'TOO FEW SAVED', `Dawn broke with only ${state.savedCount} of ${TARGET_SAVED} survivors rescued.`);
+        return;
+      }
+
+      state.wave = state.deck[state.waveIndex];
+      state.waveTime = 0;
+      state.lightOn = false;
+      state.lightLevel = 0;
+      state.sputterTimer = 0;
+      state.heartbeatTimer = 0.35;
+      state.mode = 'playing';
+
+      audio.setBulbHum(0, false);
+      updateHUD();
+    }
+
+    function triggerEndScreen(isVictory, cause, reason) {
+      state.mode = isVictory ? 'victory' : 'gameover';
+      audio.stopDemonHorrorSurge(false);
+      audio.setBulbHum(0, false);
+      hudEl.classList.remove('visible');
+      triggerContainer.classList.remove('visible');
+
+      endTitleEl.textContent = isVictory ? 'YOU SURVIVED' : 'GAME OVER';
+      endTitleEl.className = 'end-title ' + (isVictory ? 'win' : 'fail');
+      endCauseEl.textContent = cause;
+      endReasonEl.textContent = reason;
+
+      statSavedEl.textContent = `${state.savedCount} / ${TARGET_SAVED}`;
+      statKilledEl.textContent = String(state.demonsKilled);
+      statMimicsEl.textContent = String(state.mimicsCaught);
+      statReactionEl.textContent = state.fastestReactionMs !== null ? `${state.fastestReactionMs} ms` : '--';
+
+      try {
+        const prevBest = Number(localStorage.getItem('deadbulb_best_saved') || 0);
+        if (state.savedCount > prevBest) localStorage.setItem('deadbulb_best_saved', String(state.savedCount));
+        if (isVictory) {
+          const wins = Number(localStorage.getItem('deadbulb_wins') || 0);
+          localStorage.setItem('deadbulb_wins', String(wins + 1));
+        }
+        loadRecords();
+      } catch (_) {}
+
+      endScreen.classList.remove('hidden');
+    }
+
+    function getFrontActiveEntity() {
+      if (!state.wave) return null;
+      let front = null;
+      for (const e of state.wave.entities) {
+        if (e.alive && !e.resolved && state.waveTime >= e.spawnDelay) {
+          if (!front || e.progress > front.progress) front = e;
+        }
+      }
+      return front;
+    }
+
+    function handleShoot() {
+      if (state.mode !== 'playing' || !state.wave) return;
+      if (state.reloadTimer > 0) return;
+
+      const target = getFrontActiveEntity();
+
+      state.reloadTimer = RELOAD_DURATION;
+      state.muzzleFlash = 1.0; // 110ms blinding white flash
+      state.recoil = 1.0;
+      audio.playShotgun();
+      audio.playPumpReload();
+
+      const baseX = W * 0.5 + Math.min(W * 0.14, 72);
+      for (let i = 0; i < 9; i++) {
+        smokeParticles.push({
+          x: baseX + rand(-14, 14),
+          y: H - 145 + rand(-10, 10),
+          vx: rand(-18, 18),
+          vy: rand(-75, -35),
+          r: rand(10, 24),
+          a: rand(0.25, 0.48)
+        });
+      }
+
+      if (!target) return;
+
+      const m = getHallwayMetrics();
+      const figY = m.doorBot + (m.floorThresholdY - m.doorBot) * target.progress;
+      const figScale = 0.28 + target.progress * 0.90;
+
+      if (target.isDemon) {
+        if (target.revealedAt !== null) {
+          const rx = Math.round(performance.now() - target.revealedAt);
+          if (state.fastestReactionMs === null || rx < state.fastestReactionMs) state.fastestReactionMs = rx;
+        }
+        target.alive = false;
+        target.resolved = true;
+        state.demonsKilled++;
+        if (target.isMimic && target.mimicSnapped) state.mimicsCaught++;
+
+        state.killSplatter = 1.0;
+        state.killSplatterPos = { x: m.cx + target.laneOffset * W * target.progress, y: figY - 175 * figScale, scale: figScale };
+
+        const anotherDemonVisible = state.wave.entities.some(
+          (e) => e.alive && !e.resolved && state.waveTime >= e.spawnDelay && e.isDemon && (!e.isMimic || e.mimicSnapped) && state.lightOn
+        );
+        if (!anotherDemonVisible) {
+          audio.stopDemonHorrorSurge(true);
+          state.demonVisibleOnScreen = false;
+        }
+      } else {
+        audio.stopDemonHorrorSurge(false);
+        audio.setBulbHum(0, false);
+        audio.playHumanKilledDread();
+        state.humanFailFlash = 1.0;
+        state.failCause = `YOU SHOT AN INNOCENT`;
+        state.failReason = `You fired on ${target.humanLabel.toLowerCase()}. Hold your fire until the bulb confirms a demon.`;
+        state.mode = 'human_fail_freeze';
+        state.stateTimer = 1.25;
+      }
+    }
+
+    /* =========================================================================
+       6. INPUT BINDINGS
+       ========================================================================= */
+    document.getElementById('start-btn').addEventListener('click', startNewRun);
+    document.getElementById('restart-btn').addEventListener('click', startNewRun);
+
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.setMuted(!audio.muted);
+      iconSoundOn.style.display = audio.muted ? 'none' : 'block';
+      iconSoundOff.style.display = audio.muted ? 'block' : 'none';
+    });
+
+    shootBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      handleShoot();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.mode !== 'playing') return;
+      if (e.clientY < 72) return;
+      e.preventDefault();
+      handleShoot();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat) {
+        e.preventDefault();
+        if (state.mode === 'playing') handleShoot();
+      }
+    });
+
+    /* =========================================================================
+       7. MAIN 60FPS UPDATE & RENDER LOOP
+       ========================================================================= */
+    let lastTime = performance.now();
+    let grainTick = 0;
+
+    function update(dt, now) {
+      if (state.mode === 'playing' || state.mode === 'between') {
+        audio.tickDistantAmbience(now);
+      }
+
+      for (const d of dustMotes) {
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        if (d.y < 0.1) { d.y = 0.85; d.x = Math.random(); }
+        if (d.x < 0) d.x = 1;
+        if (d.x > 1) d.x = 0;
+      }
+
+      for (let i = smokeParticles.length - 1; i >= 0; i--) {
+        const p = smokeParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.r += 14 * dt;
+        p.a -= 0.45 * dt;
+        if (p.a <= 0) smokeParticles.splice(i, 1);
+      }
+
+      if (state.muzzleFlash > 0) state.muzzleFlash = Math.max(0, state.muzzleFlash - dt * 9.1);
+      if (state.recoil > 0) state.recoil = Math.max(0, state.recoil - dt * 5.2);
+      if (state.killSplatter > 0) state.killSplatter = Math.max(0, state.killSplatter - dt * 2.1);
+      if (state.humanFailFlash > 0) state.humanFailFlash = Math.max(0, state.humanFailFlash - dt * 1.4);
+
+      if (state.reloadTimer > 0) {
+        state.reloadTimer = Math.max(0, state.reloadTimer - dt);
+        const pct = ((RELOAD_DURATION - state.reloadTimer) / RELOAD_DURATION) * 100;
+        reloadFill.style.width = `${pct}%`;
+        shootBtn.classList.add('reloading');
+        shootLabel.textContent = 'PUMPING';
+      } else {
+        reloadFill.style.width = '0%';
+        shootBtn.classList.remove('reloading');
+        shootLabel.textContent = 'SHOOT';
+      }
+
+      if (state.mode === 'between') {
+        state.stateTimer -= dt;
+        state.lightLevel = Math.max(0, state.lightLevel - dt * 7);
+        if (state.stateTimer <= 0) beginNextWave();
+        return;
+      }
+
+      if (state.mode === 'human_fail_freeze') {
+        state.stateTimer -= dt;
+        if (state.stateTimer <= 0) triggerEndScreen(false, state.failCause, state.failReason);
+        return;
+      }
+
+      if (state.mode === 'jumpscare_cut') {
+        state.stateTimer -= dt;
+        if (state.stateTimer <= 0) {
+          state.mode = 'jumpscare';
+          state.stateTimer = 0;
+          audio.playJumpscareScream();
+        }
+        return;
+      }
+
+      if (state.mode === 'jumpscare') {
+        state.stateTimer += dt;
+        if (state.stateTimer >= 1.0) triggerEndScreen(false, state.failCause, state.failReason);
+        return;
+      }
+
+      if (state.mode !== 'playing' || !state.wave) return;
+
+      const wave = state.wave;
+      state.waveTime += dt;
+
+      if (!state.lightOn && state.waveTime >= wave.dimDur) {
+        state.lightOn = true;
+        audio.playBulbClick(true);
+      }
+
+      let anyDemonRevealedNow = false;
+      let maxDarkProgress = 0;
+
+      for (const e of wave.entities) {
+        if (!e.alive || e.resolved) continue;
+        if (state.waveTime < e.spawnDelay) continue;
+
+        e.elapsed += dt;
+
+        if (e.isMimic && !e.mimicSnapped && state.lightOn && state.waveTime >= wave.dimDur + e.mimicDelay) {
+          e.mimicSnapped = true;
+          state.sputterTimer = 0.08;
+          e.revealedAt = now;
+          audio.playMimicSting();
+        }
+
+        if (e.isDemon && !e.isMimic && state.lightOn && e.revealedAt === null) {
+          e.revealedAt = now;
+        }
+
+        const isVisiblyDemon = state.lightOn && e.isDemon && (!e.isMimic || e.mimicSnapped);
+        if (isVisiblyDemon) anyDemonRevealedNow = true;
+
+        let speedMult = 1.0;
+        if (e.isLingering && state.waveTime > wave.dimDur + 0.35 && e.progress < 0.85) speedMult = 0.5;
+        if (e.isMimic && e.mimicSnapped) speedMult = 1.65;
+
+        e.progress = Math.min(1, e.progress + (dt / e.totalDur) * speedMult);
+        if (!state.lightOn && e.progress > maxDarkProgress) maxDarkProgress = e.progress;
+
+        e.stepTimer -= dt * (0.95 + speedMult * 0.35);
+        if (e.stepTimer <= 0) {
+          audio.playFootstep(e.progress, isVisiblyDemon ? 'demon_scrape' : e.stepStyle);
+          e.stepTimer = (e.stepStyle === 'child' ? 0.32 : 0.44) - e.progress * 0.1;
+        }
+
+        if (e.progress >= 1) {
+          if (e.isDemon) {
+            if (wave.isLateFlash && e.postFlashGrace < GRACE_WINDOW) {
+              if (state.lightOn) {
+                state.lightOn = false;
+                audio.playBulbClick(false);
+              }
+              e.postFlashGrace += dt;
+              continue;
+            }
+            audio.stopDemonHorrorSurge(false);
+            audio.setBulbHum(0, false);
+            state.lightOn = false;
+            state.jumpscareType = e.demonType;
+            state.failCause = `${e.demonName} REACHED YOU`;
+            state.failReason = 'It crossed the frayed rug threshold before you could stop it.';
+            state.mode = 'jumpscare_cut';
+            state.stateTimer = 0.09;
+            return;
+          } else {
+            e.resolved = true;
+            state.savedCount++;
+            audio.playHumanSaved();
+            updateHUD();
+            if (state.savedCount >= TARGET_SAVED) {
+              beginNextWave();
+              return;
+            }
+          }
+        }
+      }
+
+      if (anyDemonRevealedNow && !state.demonVisibleOnScreen) {
+        state.demonVisibleOnScreen = true;
+        audio.startDemonHorrorSurge();
+      } else if (!anyDemonRevealedNow && state.demonVisibleOnScreen) {
+        state.demonVisibleOnScreen = false;
+        audio.stopDemonHorrorSurge(false);
+      }
+
+      if (anyDemonRevealedNow || (!state.lightOn && maxDarkProgress > 0.42)) {
+        state.heartbeatTimer -= dt;
+        if (state.heartbeatTimer <= 0) {
+          const intensity = anyDemonRevealedNow ? 1.18 : (maxDarkProgress - 0.38) * 1.6;
+          audio.playHeartbeat(intensity);
+          state.heartbeatTimer = anyDemonRevealedNow ? 0.33 : (0.62 - maxDarkProgress * 0.2);
+        }
+      }
+
+      if (state.sputterTimer > 0) {
+        state.sputterTimer -= dt;
+        state.lightLevel = Math.random() < 0.5 ? 0.12 : 0.88;
+      } else if (state.lightOn) {
+        state.lightLevel = Math.random() < (anyDemonRevealedNow ? 0.18 : 0.05) ? rand(0.55, 0.85) : 1.0;
+      } else {
+        state.lightLevel = 0;
+      }
+      audio.setBulbHum(state.lightLevel, anyDemonRevealedNow);
+
+      if (wave.entities.every((e) => e.resolved)) {
+        state.waveIndex++;
+        state.lightOn = false;
+        audio.playBulbClick(false);
+        audio.setBulbHum(0, false);
+        state.mode = 'between';
+        state.stateTimer = rand(0.35, 0.65); // Crisp short dead-air gap
+      }
+    }
+
+    function render(time) {
+      if (state.mode === 'jumpscare_cut') {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+        return;
+      }
+      if (state.mode === 'jumpscare') {
+        drawJumpscareFace(state.jumpscareType, state.stateTimer);
+        return;
+      }
+
+      const m = getHallwayMetrics();
+      const effectiveLight = state.mode === 'title' ? 0.65 : Math.max(state.lightLevel, state.muzzleFlash);
+
+      ctx.save();
+      const breathY = Math.sin(time * 1.5) * 2.2;
+      if (state.recoil > 0.05) {
+        ctx.translate((Math.random() - 0.5) * 16 * state.recoil, -12 * state.recoil + breathY);
+      } else {
+        ctx.translate(0, breathY);
+      }
+
+      // 1. Hallway + 3 Perspective-Mapped Framed Wall Pictures
+      drawHallway(m, time, effectiveLight, state.demonVisibleOnScreen);
+
+      // 2. Active Entities
+      if ((state.mode === 'playing' || state.mode === 'human_fail_freeze') && state.wave) {
+        const active = state.wave.entities
+          .filter((e) => e.alive && !e.resolved && state.waveTime >= e.spawnDelay)
+          .sort((a, b) => a.progress - b.progress);
+
+        const isIlluminated = effectiveLight > 0.25 || state.mode === 'human_fail_freeze';
+
+        for (const e of active) {
+          const bob = Math.abs(Math.sin(e.progress * Math.PI * 10)) * (4 + e.progress * 10);
+          const figX = m.cx + e.laneOffset * W * e.progress;
+          const figY = m.doorBot + (m.floorThresholdY - m.doorBot) * e.progress - bob;
+          const figScale = 0.28 + e.progress * 0.90;
+
+          if (!isIlluminated) {
+            drawNeutralSilhouette(figX, figY, figScale, e.heightClass);
+          } else {
+            const showDemon = e.isDemon && (!e.isMimic || e.mimicSnapped);
+            if (showDemon) {
+              drawDemon(figX, figY, figScale, e.demonType, time, e.heightClass);
+            } else {
+              drawHuman(figX, figY, figScale, e.humanType);
+            }
+          }
+        }
+      }
+
+      // 3. Kill Splatter
+      if (state.killSplatter > 0) {
+        const sp = state.killSplatterPos;
+        ctx.fillStyle = `rgba(18, 3, 5, ${state.killSplatter * 0.88})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 48 * sp.scale * (1.4 - state.killSplatter * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Dust Motes
+      if (effectiveLight > 0.25) {
+        ctx.fillStyle = `rgba(240, 225, 190, ${0.32 * effectiveLight})`;
+        for (const d of dustMotes) {
+          ctx.beginPath();
+          ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 5. Dynamic Darkness & Overhead Spotlight Cone
+      const darkAlpha = state.mode === 'human_fail_freeze' ? 0.2 : 0.87 - effectiveLight * 0.77;
+      if (darkAlpha > 0.02) {
+        const spotGrad = ctx.createRadialGradient(
+          m.cx, m.bulbY + 25, 18,
+          m.cx, m.vy + 40, Math.max(W, H) * (effectiveLight > 0.25 ? 0.66 : 0.46)
+        );
+        if (effectiveLight > 0.25) {
+          spotGrad.addColorStop(0, `rgba(255, 225, 165, ${0.14 * effectiveLight})`);
+          spotGrad.addColorStop(0.55, `rgba(8, 10, 14, ${darkAlpha * 0.60})`);
+          spotGrad.addColorStop(1, `rgba(2, 3, 5, ${Math.min(0.94, darkAlpha + 0.42)})`);
+        } else {
+          spotGrad.addColorStop(0, `rgba(14, 20, 32, ${darkAlpha * 0.82})`);
+          spotGrad.addColorStop(1, `rgba(2, 4, 8, ${Math.min(0.96, darkAlpha + 0.08)})`);
+        }
+        ctx.fillStyle = spotGrad;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 6. Blinding 110ms White Muzzle Flash & Red Innocent-Shot Flash
+      if (state.muzzleFlash > 0.05) {
+        ctx.fillStyle = `rgba(255, 250, 238, ${state.muzzleFlash * 0.82})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (state.humanFailFlash > 0.02) {
+        ctx.fillStyle = `rgba(195, 16, 16, ${state.humanFailFlash * 0.48})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // 7. Scanline Tearing & Chromatic Glitch when Demon is Visible
+      if (state.demonVisibleOnScreen || state.sputterTimer > 0) {
+        const tearCount = state.sputterTimer > 0 ? 7 : 3;
+        for (let i = 0; i < tearCount; i++) {
+          const ty = Math.random() * H;
+          const th = rand(2, 7);
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 35, 35, 0.15)' : 'rgba(40, 220, 255, 0.12)';
+          ctx.fillRect(0, ty, W, th);
+        }
+      }
+
+      // 8. Shotgun Barrel Silhouette & Smoke
+      const reloadProg = state.reloadTimer > 0 ? 1 - (state.reloadTimer / RELOAD_DURATION) : 0;
+      if (state.mode === 'playing' || state.mode === 'between' || state.mode === 'human_fail_freeze') {
+        drawShotgun(time, state.recoil, reloadProg, state.muzzleFlash);
+      }
+
+      ctx.restore();
+
+      // 9. Animated Film Grain Overlay
+      grainTick++;
+      if (grainTick % 3 === 0) regenerateGrain();
+      const pattern = ctx.createPattern(grainCanvas, 'repeat');
+      if (pattern) {
+        ctx.fillStyle = pattern;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      update(dt, now);
+      render(now / 1000);
+      requestAnimationFrame(loop);
+    }
+
+    window.onload = function () {
+      resizeCanvas();
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
